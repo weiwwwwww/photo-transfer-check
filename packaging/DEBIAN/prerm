@@ -1,0 +1,9 @@
+#!/bin/bash
+set -e
+case "$1" in
+    remove|deconfigure)
+        systemctl stop phototransfercheck.service
+        systemctl disable phototransfercheck.service
+        ;;
+esac
+exit 0

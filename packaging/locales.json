@@ -1,0 +1,16 @@
+{
+  "zh-cn": ["相册迁移核对", "在浏览器中逐文件计算 SHA-256，核对迁移前后的两个文件夹。文件内容不会上传至应用服务。", "请先在电脑上挂载两个文件夹，使用桌面浏览器打开。"],
+  "zh-hk": ["相簿遷移核對", "在瀏覽器中逐一計算檔案的 SHA-256，核對遷移前後的兩個資料夾。檔案內容不會上傳至應用程式伺服器。", "請先在電腦掛載兩個資料夾，並使用桌面瀏覽器開啟。"],
+  "en-us": ["Photo Transfer Check", "Check two folders after a transfer using per-file SHA-256 in the browser. File contents are never uploaded to the app server.", "Mount both folders on your computer first and use a desktop browser."],
+  "fr-fr": ["Photo Transfer Check", "Après un transfert, comparez deux dossiers dans le navigateur avec le SHA-256 de chaque fichier. Aucun fichier n’est envoyé au serveur de l’application.", "Montez les deux dossiers sur votre ordinateur et utilisez un navigateur de bureau."],
+  "de-de": ["Photo Transfer Check", "Zwei Ordner nach einer Übertragung im Browser anhand der SHA-256-Prüfsumme jeder Datei vergleichen. Dateiinhalte werden nicht an den App-Server gesendet.", "Beide Ordner am Computer einbinden und einen Desktop-Browser verwenden."],
+  "it-it": ["Photo Transfer Check", "Dopo un trasferimento, confronta due cartelle nel browser usando SHA-256 per ogni file. I contenuti dei file non vengono inviati al server dell’app.", "Monta entrambe le cartelle sul computer e usa un browser desktop."],
+  "es-es": ["Photo Transfer Check", "Compara dos carpetas tras una transferencia mediante SHA-256 por archivo en el navegador. El contenido de los archivos no se envía al servidor de la aplicación.", "Monta ambas carpetas en el equipo y usa un navegador de escritorio."],
+  "hu-hu": ["Photo Transfer Check", "Két mappa összehasonlítása átvitel után a böngészőben a fájlok SHA-256 ellenőrzőösszege alapján. A fájlok tartalma nem kerül az alkalmazás szerverére.", "Csatolja mindkét mappát a számítógéphez, és használjon asztali böngészőt."],
+  "ja-jp": ["Photo Transfer Check", "転送前後のフォルダーを、ブラウザーでファイルごとに SHA-256 を計算して照合します。ファイルの内容はアプリのサーバーに送信されません。", "両方のフォルダーをパソコンにマウントし、デスクトップブラウザーで開いてください。"],
+  "ko-kr": ["Photo Transfer Check", "브라우저에서 파일별 SHA-256을 계산해 전송 전후의 두 폴더를 비교합니다. 파일 내용은 앱 서버에 전송되지 않습니다.", "두 폴더를 컴퓨터에 마운트하고 데스크톱 브라우저를 사용하세요."],
+  "pl-pl": ["Photo Transfer Check", "Porównaj dwa foldery po przeniesieniu plików, obliczając sumę SHA-256 każdego pliku w przeglądarce. Zawartość plików nie jest przesyłana na serwer aplikacji.", "Zamontuj oba foldery na komputerze i użyj przeglądarki komputerowej."],
+  "ru-ru": ["Photo Transfer Check", "Сравните две папки после переноса по контрольной сумме SHA-256 каждого файла в браузере. Содержимое файлов не передаётся на сервер приложения.", "Подключите обе папки на компьютере и откройте приложение в настольном браузере."],
+  "tr-tr": ["Photo Transfer Check", "Aktarımdan sonra iki klasörü tarayıcıda her dosyanın SHA-256 özetiyle karşılaştırın. Dosya içerikleri uygulama sunucusuna gönderilmez.", "İki klasörü de bilgisayarınıza bağlayın ve masaüstü tarayıcısı kullanın."],
+  "pt-pt": ["Photo Transfer Check", "Compare duas pastas após a transferência, calculando o SHA-256 de cada ficheiro no navegador. O conteúdo dos ficheiros não é enviado para o servidor da aplicação.", "Monte ambas as pastas no computador e utilize um navegador de computador."]
+}

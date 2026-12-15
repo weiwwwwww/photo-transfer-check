@@ -1,0 +1,12 @@
+#!/bin/bash
+set -e
+# The application center provisions the dedicated user and group.
+case "$1" in
+    install|upgrade)
+        if [ -L /usr/local/phototransfercheck/bin ]; then
+            echo "Refusing to install through a linked bin directory" >&2
+            exit 1
+        fi
+        ;;
+esac
+exit 0

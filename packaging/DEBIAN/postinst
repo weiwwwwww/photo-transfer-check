@@ -1,0 +1,17 @@
+#!/bin/bash
+set -e
+# TOS registers the unit in init.d. dpkg owns the pre-expanded bin/web files.
+case "$1" in
+    configure)
+        test "$(id -u phototransfercheck)" -gt 0
+        test -r /usr/local/phototransfercheck/bin/web/index.html
+        systemctl daemon-reload
+        systemctl enable phototransfercheck.service
+        if [ -n "${2:-}" ]; then
+            systemctl restart phototransfercheck.service
+        else
+            systemctl start phototransfercheck.service
+        fi
+        ;;
+esac
+exit 0

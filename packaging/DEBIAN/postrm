@@ -1,0 +1,7 @@
+#!/bin/bash
+set -e
+# No runtime state. dpkg removes package files and TOS manages the account.
+case "$1" in
+    remove|purge) systemctl daemon-reload ;;
+esac
+exit 0

@@ -1,0 +1,30 @@
+[Unit]
+Description=Photo Transfer Check static interface
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=phototransfercheck
+Group=phototransfercheck
+WorkingDirectory=/usr/local/phototransfercheck
+ExecStart=/usr/bin/python3 -I -B /usr/local/phototransfercheck/bin/server.py --host 0.0.0.0 --port 18739
+TimeoutStartSec=30
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true
+PrivateDevices=true
+CapabilityBoundingSet=
+ReadWritePaths=-/usr/local/phototransfercheck/data -/usr/local/phototransfercheck/logs
+MemoryMax=256M
+CPUQuota=50%
+LimitNOFILE=65536
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

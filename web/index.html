@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>相册迁移核对</title>
+  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+  <script defer src="compare.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <img src="icon.svg" width="42" height="42" alt=""><strong>Photo Transfer Check</strong>
+  <button type="button" class="plain" id="help" data-en="Guide">使用说明</button>
+  <button type="button" class="lang" id="lang">EN</button>
+</div></header>
+<main class="wrap">
+  <div class="lead">
+    <div><h1 data-en="Verify your photo backup">相册迁移核对</h1>
+    <p data-en="Compare relative paths and file contents before clearing the originals.">复制完照片，先核对路径和文件内容，再决定是否清理原件。</p></div>
+    <button type="button" id="demo" class="subtle" data-en="Try sample files">试用示例文件</button>
+  </div>
+  <section class="panel">
+    <div class="folders">
+      <section id="sideA">
+        <div class="graphic"><svg viewBox="0 0 74 60" aria-hidden="true">
+          <path d="M6 48V10q0-4 4-4h18l7 8h28q4 0 4 4v28" fill="#aec8ab" stroke="currentColor" stroke-width="2"/>
+          <rect x="20" y="7" width="36" height="37" rx="3" fill="#fff" stroke="currentColor" stroke-width="2" transform="rotate(7 38 26)"/>
+          <circle cx="30" cy="15" r="4" fill="#e2ae47"/>
+          <path d="M5 25h65l-5 26q0 3-4 3H13q-4 0-4-4z" fill="#d2f387" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M28 32h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg></div>
+        <h2 data-en="Originals">原片目录</h2>
+        <p id="nameA"></p>
+        <div class="choices"><button type="button" id="selectA" data-en="Select folder">选择文件夹</button>
+          <button type="button" class="plain" id="import" data-en="Use a manifest">导入清单</button></div>
+        <input type="file" id="folderA" webkitdirectory multiple hidden>
+        <input type="file" id="manifest" accept=".json,application/json" hidden>
+      </section>
+      <div class="join" aria-hidden="true">→</div>
+      <section id="sideB">
+        <div class="graphic"><svg viewBox="0 0 74 60" aria-hidden="true">
+          <path d="M5 20L16 7h43l10 13" fill="#d9e4db" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="5" y="19" width="64" height="35" rx="5" fill="#fff" stroke="currentColor" stroke-width="2"/>
+          <path d="M13 30h34M13 38h34M13 46h34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="59" cy="31" r="4" fill="#bcf077" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="59" cy="43" r="3" fill="#e3aa43"/>
+        </svg></div>
+        <h2 data-en="Backup">副本目录</h2>
+        <p id="nameB"></p>
+        <div class="choices"><button type="button" id="selectB" data-en="Select folder">选择文件夹</button></div>
+        <input type="file" id="folderB" webkitdirectory multiple hidden>
+      </section>
+    </div>
+    <div id="work" hidden>
+      <div class="bar"><span id="position"></span><span id="percent"></span></div>
+      <progress id="progress" max="1" value="0"></progress>
+      <div class="file" id="working"></div>
+    </div>
+    <div class="actions">
+      <p id="local" data-en="Read locally in your browser. No uploads, changes or deletions.">仅在当前浏览器中读取，不上传、不修改、不删除。</p>
+      <button type="button" id="clear" class="plain" data-en="Reset" hidden>清空选择</button>
+      <button type="button" id="again" data-en="Save manifest again" hidden>重新保存清单</button>
+      <button type="button" id="start" class="primary" data-en="Verify files" disabled>开始核对</button>
+      <button type="button" id="cancel" data-en="Cancel" hidden>停止核对</button>
+    </div>
+  </section>
+  <div id="message" role="status"></div>
+  <section id="report" hidden>
+    <div class="bar heading">
+      <h2 id="outcome" aria-live="polite"></h2>
+      <div class="choices"><button id="save" data-en="Save source manifest">保存原片清单</button>
+      <button id="csv" data-en="Export CSV">导出核对表</button></div>
+    </div>
+    <p id="reportnote"></p>
+    <div class="bar filters"><div id="tabs"></div>
+      <label><span class="sr" data-en="Search relative paths">搜索相对路径</span><input id="search" type="search" placeholder="查找文件名或路径"></label>
+    </div>
+    <div id="rows"></div>
+    <div class="bar pager"><span id="page"></span><div><button id="prev" data-en="Previous">上一页</button> <button id="next" data-en="Next">下一页</button></div></div>
+  </section>
+  <section id="tips">
+    <h2 data-en="Before you start">第一次核对</h2>
+    <ol>
+      <li><h3 data-en="Mount your share">先连接共享目录</h3>
+        <p data-en="Open the NAS share in File Explorer or Finder. Select it like any other folder.">在资源管理器或访达里连接 NAS 共享文件夹，确认能打开里面的照片。</p></li>
+      <li><h3 data-en="Select matching roots">选对同一层目录</h3>
+        <p data-en="Choose matching folders on both sides. We ignore their top names, then compare all visible files below.">两边各选相册所在的文件夹。顶层名称可以不同，内部路径按大小写精确比对。</p></li>
+      <li><h3 data-en="Review any differences">查看差异，再保存清单</h3>
+        <p data-en="Every visible file is hashed with SHA-256. Save a manifest to check the backup without reconnecting the originals.">逐个计算 SHA-256，连同视频和修图文件一起查。保存清单后，下次可直接用它复查副本。</p></li>
+    </ol>
+  </section>
+  <footer><span data-en="Local file comparison">本地文件核对</span></footer>
+</main>
+<dialog id="instructions">
+  <div class="bar"><h2 data-en="How to verify a copy">怎样核对副本</h2><button class="lang" id="close" aria-label="关闭 Close">×</button></div>
+  <p data-en="Use current desktop Chrome or Edge. Select different folders. The browser cannot prove they are different disks. If it says Upload, this only grants read access here.">建议用电脑新版 Chrome 或 Edge。请确认选了两个不同的目录，浏览器无法判断它们是否位于不同硬盘。若弹窗提示“上传”，这里仅用来授权当前页面读取文件。</p>
+  <p data-en="Keep both locations connected. A full read uses time and network bandwidth. Do not modify the folders during verification. Reselect the folders after adding, changing or removing files.">核对期间请保持设备连接，暂停改动目录。所有文件都会完整读取，大文件或网络共享会耗时并占用带宽。目录有新增、改动或删除后，请重新选择文件夹。</p>
+  <p data-en="Only files exposed by the browser are covered. Empty folders, hidden or inaccessible items, permissions, timestamps and file health are outside the check. A matching result alone is no reason to delete originals.">仅核对浏览器列出的文件。空目录、隐藏或无权读取的内容可能不在范围内。核对不覆盖权限、修改时间或照片能否打开。即使结果一致，也请独立确认备份后再处理原件。</p>
+  <p data-en="A possible move requires a unique nonempty file on both sides with the same digest and size. Related extensions only identify matching basenames, not actual media pairings.">仅对两边各自唯一、非空且内容相同的文件提示可能改名。关联扩展名仅指出原片中同目录同名的其他格式，不验证实际配对关系。</p>
+  <p data-en="Select only originals to create a manifest. JSON contains paths, sizes and digests. Use a trusted manifest. CSV covers the entire report, even when filtered. Protect these files. Limit per folder: 100,000 files. Manifest size limit: 48 MiB.">只选原片可单独生成清单。JSON 包含路径、大小和摘要，请妥善保管，只导入可信清单。CSV 始终导出全部核对结果。每个目录最多 10 万个文件，清单上限 48 MiB。</p>
+</dialog>
+</body>
+</html>
