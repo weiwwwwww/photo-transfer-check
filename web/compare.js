@@ -116,7 +116,50 @@ const Inventory = (() => {
       (x.path<y.path ? -1 : x.path>y.path ? 1 : 0));
     return {results,counts};
   }
-  function csv(rows) {
+  // Keep one row per source path. Shared digests must never expand into a
+  // cross product, and one backup path is not evidence of two copies.
+  const locationOrder = ['absent','unknown','fewer','empty','found'];
+  function locate(source, copy) {
+    const originals = checked(source), backups = checked(copy);
+    const group = new Map(), paths = new Map(), counts = new Map();
+    let unreadable = 0;
+    for (const b of backups) {
+      if (!validHash(b.hash)) { unreadable++; continue; }
+      if (!b.size) continue;
+      paths.set(b.path,b);
+      const k = key(b);
+      const found = group.get(k);
+      if (found) {
+        found.total++;
+        if (b.path < found.first.path) found.first = b;
+      } else group.set(k,{total:1,first:b});
+    }
+    for (const a of originals) {
+      if (!a.size || !validHash(a.hash)) continue;
+      counts.set(key(a),(counts.get(key(a)) || 0) + 1);
+    }
+    const totals = Object.fromEntries(locationOrder.map(k=>[k,0]));
+    const results = originals.map(a=>{
+      let status, b=null, sourceCount=null, copyCount=null;
+      if (!validHash(a.hash)) status='unknown';
+      else if (!a.size) status='empty';
+      else {
+        const k = key(a), match = group.get(k), exact = paths.get(a.path);
+        sourceCount=counts.get(k);
+        copyCount=match?.total || 0;
+        if (match) b=exact && key(exact)===k ? exact : match.first;
+        if (copyCount>=sourceCount) status='found';
+        else if (unreadable) status='unknown';
+        else status=copyCount?'fewer':'absent';
+      }
+      totals[status]++;
+      return {status,path:a.path,a,b,sourceCount,copyCount};
+    });
+    results.sort((x,y)=>locationOrder.indexOf(x.status)-locationOrder.indexOf(y.status) ||
+      (x.path<y.path ? -1 : x.path>y.path ? 1 : 0));
+    return {results,counts:totals,unreadable};
+  }
+  function csv(rows, basis = null, anywhere = false) {
     function cell(s) {
       let value = String(s??'');
       if (/^(?:[\s\uFEFF]*[=+@\-＝＋－＠]|[\t\r\n])/.test(value)) value = "'" + value;
@@ -124,11 +167,16 @@ const Inventory = (() => {
     }
     const table = [['status','source','copy','source_bytes','copy_bytes',
       'source_sha256','copy_sha256','source_sibling_extensions']];
-    for (const {status,a,b,siblings} of rows) {
-      table.push([status,a?.path,b?.path,a?.size,b?.size,a?.hash,b?.hash,siblings]);
+    if (anywhere) table[0] = ['status','source','copy_example','source_bytes','source_sha256','observed_source_paths','observed_copy_paths'];
+    if (basis) table[0].push('source_basis','copy_basis');
+    for (const {status,a,b,siblings,sourceCount,copyCount} of rows) {
+      const values = anywhere ? [status,a.path,b?.path,a.size,a.hash,sourceCount,copyCount] :
+        [status,a?.path,b?.path,a?.size,b?.size,a?.hash,b?.hash,siblings];
+      if (basis) values.push(...basis);
+      table.push(values);
     }
     return '\uFEFF' + table.map(row=>row.map(cell).join(',')).join('\r\n') + '\r\n';
   }
-  return {directory, compare, csv, snapshot, parse, order, MAX_MANIFEST};
+  return {directory, compare, locate, csv, snapshot, parse, order, locationOrder, MAX_MANIFEST};
 })();
 if (typeof module !== 'undefined') module.exports = Inventory;

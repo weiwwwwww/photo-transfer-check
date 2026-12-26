@@ -36,6 +36,13 @@ footer{border-top:1px solid #d4ded5;padding:17px 0 24px;margin-top:34px;font-siz
 dialog{width:min(560px,92%);color:inherit;border:1px solid var(--line);border-radius:16px;padding:26px}
 dialog p{margin-top:16px}dialog::backdrop{background:#0c241f73}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.modes{display:flex;gap:4px;background:#e1eadc;padding:4px;border-radius:12px;width:fit-content;max-width:100%;margin:16px 0}
+.modes button{padding:8px 14px;border:1px solid transparent;background:transparent}
+.modes button[aria-pressed=true]{background:#fff;border-color:#b9d2b9;box-shadow:0 1px 3px #25382120}
+#matchnote{margin-bottom:14px;font-size:14px}
+.status.found{background:#e6f3e8;color:#215d36}.status.absent,.status.unknown{background:#fbe8e2;color:var(--orange)}
+.status.empty{background:#eef0ec;color:#4d5b55}.status.fewer{background:#fff1cd;color:#704600}
+.actions{flex-wrap:wrap}
 .heading{flex-wrap:wrap}#reportnote{font-size:14px;margin:8px 0 16px}
 .filters{flex-wrap:wrap;margin-bottom:14px}#tabs{justify-content:flex-start;gap:5px;flex-wrap:wrap}
 #tabs button{padding:7px 10px;font-size:13px;background:transparent;border-color:transparent}

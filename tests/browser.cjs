@@ -1,6 +1,6 @@
 'use strict';
 // Optional browser smoke test. Needs Playwright, and Chrome or Chromium.
-const { chromium } = require('playwright');
+const { chromium } = require(process.env.PW_CORE || 'playwright');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const assert = require('node:assert/strict');
@@ -97,7 +97,10 @@ async function audit() {
     await p.setInputFiles('#folderB',copy);
     await p.click('#start');
     await p.waitForSelector('#report');
-    assert.equal(exported,await download('#csv'));
+    const fromManifest=await download('#csv');
+    const expected=exported.split('\r\n').map((line,i)=>line ? line+
+      (i===0?',"source_basis","copy_basis"':',"manifest","folder"') : line).join('\r\n');
+    assert.equal(fromManifest,expected);
     await p.click('#lang');
     await p.setViewportSize({width:375,height:770});
     assert.match(await p.innerText('#outcome'),/4 to review/);
@@ -138,10 +141,12 @@ async function audit() {
     assert.match(await p.innerText('#outcome'),/1 to review/);
     assert.deepEqual(errors,[]);
     if (!offline) assert(requests.some(([p])=>p==='/worker.js'));
-    console.log('Chrome passed: actual folders, hashes, manifest, comparison, CSV, cancellation, pagination, responsive layout and static requests only');
+    console.log(process.env.CHROME_CHANNEL||'Chromium','passed actual folders, hashes, manifest, comparison, CSV, cancellation, pagination, responsive layout and static requests');
   } finally {
     if(browser)await browser.close();
     if(app && app.exitCode===null){app.kill();await once(app,'exit').catch(()=>{});}
+    assert.equal(path.dirname(await fs.realpath(dir)),await fs.realpath(os.tmpdir()));
+    assert(/^ptc-test-[A-Za-z0-9]+$/.test(path.basename(dir)));
     await fs.rm(dir,{recursive:true,force:true});
   }
 }

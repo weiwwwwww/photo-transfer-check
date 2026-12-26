@@ -46,7 +46,9 @@
         </svg></div>
         <h2 data-en="Backup">副本目录</h2>
         <p id="nameB"></p>
-        <div class="choices"><button type="button" id="selectB" data-en="Select folder">选择文件夹</button></div>
+        <div class="choices"><button type="button" id="selectB" data-en="Select folder">选择文件夹</button>
+          <button type="button" class="plain" id="importB" data-en="Use a manifest">导入清单</button></div>
+        <input type="file" id="manifestB" accept=".json,application/json" hidden>
         <input type="file" id="folderB" webkitdirectory multiple hidden>
       </section>
     </div>
@@ -65,12 +67,18 @@
   </section>
   <div id="message" role="status"></div>
   <section id="report" hidden>
+    <div class="modes">
+      <button id="paths" type="button" aria-pressed="true" data-en="Compare paths">核对路径</button>
+      <button id="content" type="button" aria-pressed="false" data-en="Find by content">按内容找</button>
+    </div>
     <div class="bar heading">
       <h2 id="outcome" aria-live="polite"></h2>
       <div class="choices"><button id="save" data-en="Save source manifest">保存原片清单</button>
+      <button id="saveB" data-en="Save copy manifest">保存副本清单</button>
       <button id="csv" data-en="Export CSV">导出核对表</button></div>
     </div>
     <p id="reportnote"></p>
+    <p id="matchnote" hidden></p>
     <div class="bar filters"><div id="tabs"></div>
       <label><span class="sr" data-en="Search relative paths">搜索相对路径</span><input id="search" type="search" placeholder="查找文件名或路径"></label>
     </div>
@@ -84,8 +92,8 @@
         <p data-en="Open the NAS share in File Explorer or Finder. Select it like any other folder.">在资源管理器或访达里连接 NAS 共享文件夹，确认能打开里面的照片。</p></li>
       <li><h3 data-en="Select matching roots">选对同一层目录</h3>
         <p data-en="Choose matching folders on both sides. We ignore their top names, then compare all visible files below.">两边各选相册所在的文件夹。顶层名称可以不同，内部路径按大小写精确比对。</p></li>
-      <li><h3 data-en="Review any differences">查看差异，再保存清单</h3>
-        <p data-en="Every visible file is hashed with SHA-256. Save a manifest to check the backup without reconnecting the originals.">逐个计算 SHA-256，连同视频和修图文件一起查。保存清单后，下次可直接用它复查副本。</p></li>
+      <li><h3 data-en="Drives in different places?">两块硬盘不在一起？</h3>
+        <p data-en="Select just one folder on each computer to save its manifest. Later, open both JSON files here to compare the saved records.">每台电脑各选一个文件夹，生成自己的清单。把两份 JSON 带到同一台电脑，左右各导入一份。</p></li>
     </ol>
   </section>
   <footer><span data-en="Local file comparison">本地文件核对</span></footer>
@@ -96,7 +104,7 @@
   <p data-en="Keep both locations connected. A full read uses time and network bandwidth. Do not modify the folders during verification. Reselect the folders after adding, changing or removing files.">核对期间请保持设备连接，暂停改动目录。所有文件都会完整读取，大文件或网络共享会耗时并占用带宽。目录有新增、改动或删除后，请重新选择文件夹。</p>
   <p data-en="Only files exposed by the browser are covered. Empty folders, hidden or inaccessible items, permissions, timestamps and file health are outside the check. A matching result alone is no reason to delete originals.">仅核对浏览器列出的文件。空目录、隐藏或无权读取的内容可能不在范围内。核对不覆盖权限、修改时间或照片能否打开。即使结果一致，也请独立确认备份后再处理原件。</p>
   <p data-en="A possible move requires a unique nonempty file on both sides with the same digest and size. Related extensions only identify matching basenames, not actual media pairings.">仅对两边各自唯一、非空且内容相同的文件提示可能改名。关联扩展名仅指出原片中同目录同名的其他格式，不验证实际配对关系。</p>
-  <p data-en="Select only originals to create a manifest. JSON contains paths, sizes and digests. Use a trusted manifest. CSV covers the entire report, even when filtered. Protect these files. Limit per folder: 100,000 files. Manifest size limit: 48 MiB.">只选原片可单独生成清单。JSON 包含路径、大小和摘要，请妥善保管，只导入可信清单。CSV 始终导出全部核对结果。每个目录最多 10 万个文件，清单上限 48 MiB。</p>
+  <p data-en="Select one folder to save a manifest or two inputs to compare. Each JSON file records names, sizes and SHA-256 values at scan time. Comparing saved records does not reread the drives. CSV covers the entire report, even when filtered. Protect these files. Limit per folder: 100,000 files. Manifest size limit: 48 MiB.">只选一侧文件夹可以生成清单，两侧都选则开始核对。JSON 记录扫描时的路径、大小和 SHA-256。对比历史记录不会重新读取硬盘。请妥善保管，仅导入可信清单。CSV 始终导出全部核对结果。每个目录最多 10 万个文件，清单上限 48 MiB。</p>
 </dialog>
 </body>
 </html>
