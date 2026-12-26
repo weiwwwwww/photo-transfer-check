@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>相册迁移核对</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+CiAgPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMjQiIGZpbGw9IiMxNzQ5MzciLz4KICA8cmVjdCB4PSIyMiIgeT0iMTQiIHdpZHRoPSI1MyIgaGVpZ2h0PSI1NyIgcng9IjciIGZpbGw9IiM5YWQ5YWEiIHRyYW5zZm9ybT0icm90YXRlKDEwIDQ4IDQzKSIvPgogIDxyZWN0IHg9IjE0IiB5PSIyMSIgd2lkdGg9IjUzIiBoZWlnaHQ9IjU3IiByeD0iNyIgZmlsbD0iI2ZmZmJlYSIgc3Ryb2tlPSIjMTc0OTM3IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSIzMSIgY3k9IjM3IiByPSI2IiBmaWxsPSIjZTNhYTQzIi8+CiAgPHBhdGggZD0iTTIxIDYxbDExLTEyIDcgNyAxMi0xNiA5IDEydjEySDIxeiIgZmlsbD0iIzQzOGI2MCIvPgogIDxjaXJjbGUgY3g9IjcwIiBjeT0iNjkiIHI9IjE5IiBmaWxsPSIjZDBmNjgyIiBzdHJva2U9IiMxNzQ5MzciIHN0cm9rZS13aWR0aD0iNCIvPgogIDxwYXRoIGQ9Ik02MSA2OWw2IDYgMTItMTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE3NDkzNyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg=="><style>
+:root{--ink:#193a30;--dark:#164936;--sub:#536b61;--line:#d7dfd7;--paper:#fcfdf9;--lime:#d4f18e;--orange:#a34326}
+*{box-sizing:border-box}body{margin:0;background:#f3f5ee;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+[hidden]{display:none!important}button,input{color:inherit;font:inherit;font-size:14px}
+button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #b3c4b9;background:white;border-radius:9px;padding:10px 18px;cursor:pointer;font-weight:600;line-height:1.45;transition:background .15s}
+button:hover:not(:disabled){background:#edf5e6;border-color:#739680}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #588fea;outline-offset:3px}
+.primary{background:var(--dark);color:white;min-width:132px;border-color:var(--dark);padding:12px 22px}
+.primary:hover:not(:disabled){background:#286447}.primary:disabled{opacity:1;background:#dfe7dc;border-color:transparent;color:#5b705e}
+.plain{border-color:transparent;background:transparent;padding-inline:10px}
+.subtle{border-color:#bfd0b5;background:#e6efd9}.lang{min-width:42px;padding:7px 11px;background:transparent}
+.wrap{width:min(1050px,92%);margin:auto}header{border-bottom:1px solid var(--line);background:var(--paper)}
+.top,.bar,.lead,footer,.actions,.choices,#tabs{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{min-height:76px}.top strong{font-size:18px;letter-spacing:-.55px;margin-right:auto}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.3}h1{font-size:clamp(29px,3.3vw,40px);letter-spacing:-1.3px;margin-bottom:10px}
+h2{font-size:21px;letter-spacing:-.4px}h3{font-size:16px}p{color:var(--sub)}
+.lead{margin:38px 0 26px;align-items:flex-end}.lead p{font-size:16px}
+.panel{border:1px solid #cddacc;background:white;border-radius:20px;box-shadow:0 8px 22px #22463106;overflow:hidden}
+.folders{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.folders section{padding:34px 30px 32px;text-align:center;min-width:0}
+#sideB{border-left:1px solid var(--line)}.graphic{width:76px;margin:0 auto 13px}.graphic svg{display:block}
+.folders p{margin:9px 0 20px;font-size:14px;overflow-wrap:anywhere;min-height:22px}
+.folders .selected{background:#fbfef6}.selected p{color:var(--dark);font-weight:600}
+.choices{justify-content:center;flex-wrap:wrap;gap:7px}
+.join{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);border-radius:50%;width:46px;height:46px;font-size:25px}
+.actions{padding:17px 26px;border-top:1px solid var(--line);background:var(--paper)}
+.actions p{margin-right:auto;font-size:14px;display:flex;align-items:center;gap:9px}
+#local:before{content:"";border-radius:50%;height:8px;width:8px;flex-shrink:0;background:#3b8663;box-shadow:0 0 0 4px #e5efe6}
+#work{padding:18px 28px;border-top:1px solid var(--line);font-size:14px}
+.file{font-size:13px;color:var(--sub);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+progress{width:100%;height:9px;accent-color:var(--dark);margin:9px 0}
+#message:not(:empty){margin-top:12px;color:#8a4511;padding:12px 18px;background:#fff3db;border-radius:10px}
+#tips,#report{margin-top:34px}
+ol{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;padding:0;list-style:none;margin:20px 0;counter-reset:tips}
+li{border-top:1px solid #c8d6c9;padding-top:16px}li h3:before{counter-increment:tips;content:counter(tips,decimal-leading-zero);color:#548464;margin-right:12px;font-size:14px}li p{margin-top:9px;font-size:14px;line-height:1.75}
+footer{border-top:1px solid #d4ded5;padding:17px 0 24px;margin-top:34px;font-size:12px;color:#61756d}
+dialog{width:min(560px,92%);color:inherit;border:1px solid var(--line);border-radius:16px;padding:26px}
+dialog p{margin-top:16px}dialog::backdrop{background:#0c241f73}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.heading{flex-wrap:wrap}#reportnote{font-size:14px;margin:8px 0 16px}
+.filters{flex-wrap:wrap;margin-bottom:14px}#tabs{justify-content:flex-start;gap:5px;flex-wrap:wrap}
+#tabs button{padding:7px 10px;font-size:13px;background:transparent;border-color:transparent}
+#tabs button[aria-pressed=true]{color:#fff;background:var(--dark)}#tabs button:hover{border-color:#a4b6aa}
+input[type=search]{padding:9px 11px;border:1px solid #b8cbbd;border-radius:9px;width:202px;max-width:100%;background:white}
+#rows{border-radius:14px;background:white;border:1px solid var(--line);overflow:hidden}details+details{border-top:1px solid #e4e9e2}
+summary{display:grid;align-items:center;cursor:pointer;grid-template-columns:135px minmax(0,1fr) auto 16px;gap:14px;padding:14px 20px}
+summary::after{content:"+";color:var(--sub);font-size:19px}details[open] summary::after{content:"−"}summary:focus-visible{outline-offset:-3px}
+summary:hover{background:#f8fbf5}summary strong{font-size:14px;overflow-wrap:anywhere}summary small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.status{background:#f6ede2;color:#8a4d1a;font-size:13px;justify-self:start;border-radius:6px;padding:4px 8px;font-weight:600}
+.same{background:#e6f3e8;color:#215d36}.failed,.missing,.changed{background:#fbe8e2;color:var(--orange)}
+.size{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.details{padding:0 20px 16px;font-size:13px;overflow-wrap:anywhere}.details code{display:block;font:12px/1.5 Consolas,monospace;margin-top:6px;color:#254738}
+.pager{font-size:13px;margin:14px 0}.pager button{padding:6px 10px;font-size:13px}#rows>p{padding:20px}
+@media(max-width:730px){
+  .wrap{width:92%}.lead,.actions,.heading{flex-wrap:wrap}.lead{margin:26px 0 19px}.lead p{font-size:14px}
+  .top{gap:6px;min-height:62px}.top strong{font-size:14px;line-height:1.2}.top img{width:33px;height:33px}.top .plain{padding:8px 2px;font-size:13px}
+  .folders{grid-template-columns:1fr}.folders section{padding:24px 14px 24px 85px;text-align:left;position:relative}
+  .graphic{position:absolute;width:52px;left:16px;top:26px}.folders p{margin:4px 0 13px}.folders h2{font-size:18px}
+  .choices{justify-content:flex-start}.choices button{padding:8px 11px;font-size:13px}
+  #sideB{border-left:none;border-top:1px solid var(--line)}.join{display:none}.actions{padding:14px 17px;justify-content:flex-end}
+  .actions p{font-size:13px;width:100%}.primary{min-width:104px;padding:10px 16px}
+  ol{display:block;margin-top:14px}li{margin-bottom:16px;padding-top:11px}li p{margin-top:4px}
+  summary{grid-template-columns:auto 1fr 12px;gap:8px;padding:11px 12px}.size{grid-area:1/2;text-align:right}
+  summary strong{grid-area:2/1/3/4}summary::after{grid-area:1/3}.filters label,input[type=search]{width:100%}
+  .details{padding:0 12px 14px}footer{margin-top:24px}
+}
+
+</style>
+  
+</head>
+<body>
+<header><div class="wrap top">
+  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+CiAgPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMjQiIGZpbGw9IiMxNzQ5MzciLz4KICA8cmVjdCB4PSIyMiIgeT0iMTQiIHdpZHRoPSI1MyIgaGVpZ2h0PSI1NyIgcng9IjciIGZpbGw9IiM5YWQ5YWEiIHRyYW5zZm9ybT0icm90YXRlKDEwIDQ4IDQzKSIvPgogIDxyZWN0IHg9IjE0IiB5PSIyMSIgd2lkdGg9IjUzIiBoZWlnaHQ9IjU3IiByeD0iNyIgZmlsbD0iI2ZmZmJlYSIgc3Ryb2tlPSIjMTc0OTM3IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSIzMSIgY3k9IjM3IiByPSI2IiBmaWxsPSIjZTNhYTQzIi8+CiAgPHBhdGggZD0iTTIxIDYxbDExLTEyIDcgNyAxMi0xNiA5IDEydjEySDIxeiIgZmlsbD0iIzQzOGI2MCIvPgogIDxjaXJjbGUgY3g9IjcwIiBjeT0iNjkiIHI9IjE5IiBmaWxsPSIjZDBmNjgyIiBzdHJva2U9IiMxNzQ5MzciIHN0cm9rZS13aWR0aD0iNCIvPgogIDxwYXRoIGQ9Ik02MSA2OWw2IDYgMTItMTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE3NDkzNyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" width="42" height="42" alt=""><strong>Photo Transfer Check</strong>
+  <button type="button" class="plain" id="help" data-en="Guide">使用说明</button>
+  <button type="button" class="lang" id="lang">EN</button>
+</div></header>
+<main class="wrap">
+  <div class="lead">
+    <div><h1 data-en="Verify your photo backup">相册迁移核对</h1>
+    <p data-en="Compare relative paths and file contents before clearing the originals.">复制完照片，先核对路径和文件内容，再决定是否清理原件。</p></div>
+    <button type="button" id="demo" class="subtle" data-en="Try sample files">试用示例文件</button>
+  </div>
+  <section class="panel">
+    <div class="folders">
+      <section id="sideA">
+        <div class="graphic"><svg viewBox="0 0 74 60" aria-hidden="true">
+          <path d="M6 48V10q0-4 4-4h18l7 8h28q4 0 4 4v28" fill="#aec8ab" stroke="currentColor" stroke-width="2"/>
+          <rect x="20" y="7" width="36" height="37" rx="3" fill="#fff" stroke="currentColor" stroke-width="2" transform="rotate(7 38 26)"/>
+          <circle cx="30" cy="15" r="4" fill="#e2ae47"/>
+          <path d="M5 25h65l-5 26q0 3-4 3H13q-4 0-4-4z" fill="#d2f387" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M28 32h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg></div>
+        <h2 data-en="Originals">原片目录</h2>
+        <p id="nameA"></p>
+        <div class="choices"><button type="button" id="selectA" data-en="Select folder">选择文件夹</button>
+          <button type="button" class="plain" id="import" data-en="Use a manifest">导入清单</button></div>
+        <input type="file" id="folderA" webkitdirectory multiple hidden>
+        <input type="file" id="manifest" accept=".json,application/json" hidden>
+      </section>
+      <div class="join" aria-hidden="true">→</div>
+      <section id="sideB">
+        <div class="graphic"><svg viewBox="0 0 74 60" aria-hidden="true">
+          <path d="M5 20L16 7h43l10 13" fill="#d9e4db" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="5" y="19" width="64" height="35" rx="5" fill="#fff" stroke="currentColor" stroke-width="2"/>
+          <path d="M13 30h34M13 38h34M13 46h34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="59" cy="31" r="4" fill="#bcf077" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="59" cy="43" r="3" fill="#e3aa43"/>
+        </svg></div>
+        <h2 data-en="Backup">副本目录</h2>
+        <p id="nameB"></p>
+        <div class="choices"><button type="button" id="selectB" data-en="Select folder">选择文件夹</button></div>
+        <input type="file" id="folderB" webkitdirectory multiple hidden>
+      </section>
+    </div>
+    <div id="work" hidden>
+      <div class="bar"><span id="position"></span><span id="percent"></span></div>
+      <progress id="progress" max="1" value="0"></progress>
+      <div class="file" id="working"></div>
+    </div>
+    <div class="actions">
+      <p id="local" data-en="Read locally in your browser. No uploads, changes or deletions.">仅在当前浏览器中读取，不上传、不修改、不删除。</p>
+      <button type="button" id="clear" class="plain" data-en="Reset" hidden>清空选择</button>
+      <button type="button" id="again" data-en="Save manifest again" hidden>重新保存清单</button>
+      <button type="button" id="start" class="primary" data-en="Verify files" disabled>开始核对</button>
+      <button type="button" id="cancel" data-en="Cancel" hidden>停止核对</button>
+    </div>
+  </section>
+  <div id="message" role="status"></div>
+  <section id="report" hidden>
+    <div class="bar heading">
+      <h2 id="outcome" aria-live="polite"></h2>
+      <div class="choices"><button id="save" data-en="Save source manifest">保存原片清单</button>
+      <button id="csv" data-en="Export CSV">导出核对表</button></div>
+    </div>
+    <p id="reportnote"></p>
+    <div class="bar filters"><div id="tabs"></div>
+      <label><span class="sr" data-en="Search relative paths">搜索相对路径</span><input id="search" type="search" placeholder="查找文件名或路径"></label>
+    </div>
+    <div id="rows"></div>
+    <div class="bar pager"><span id="page"></span><div><button id="prev" data-en="Previous">上一页</button> <button id="next" data-en="Next">下一页</button></div></div>
+  </section>
+  <section id="tips">
+    <h2 data-en="Before you start">第一次核对</h2>
+    <ol>
+      <li><h3 data-en="Mount your share">先连接共享目录</h3>
+        <p data-en="Open the NAS share in File Explorer or Finder. Select it like any other folder.">在资源管理器或访达里连接 NAS 共享文件夹，确认能打开里面的照片。</p></li>
+      <li><h3 data-en="Select matching roots">选对同一层目录</h3>
+        <p data-en="Choose matching folders on both sides. We ignore their top names, then compare all visible files below.">两边各选相册所在的文件夹。顶层名称可以不同，内部路径按大小写精确比对。</p></li>
+      <li><h3 data-en="Review any differences">查看差异，再保存清单</h3>
+        <p data-en="Every visible file is hashed with SHA-256. Save a manifest to check the backup without reconnecting the originals.">逐个计算 SHA-256，连同视频和修图文件一起查。保存清单后，下次可直接用它复查副本。</p></li>
+    </ol>
+  </section>
+  <footer><span data-en="Local file comparison">本地文件核对</span></footer>
+</main>
+<dialog id="instructions">
+  <div class="bar"><h2 data-en="How to verify a copy">怎样核对副本</h2><button class="lang" id="close" aria-label="关闭 Close">×</button></div>
+  <p data-en="Use current desktop Chrome or Edge. Select different folders. The browser cannot prove they are different disks. If it says Upload, this only grants read access here.">建议用电脑新版 Chrome 或 Edge。请确认选了两个不同的目录，浏览器无法判断它们是否位于不同硬盘。若弹窗提示“上传”，这里仅用来授权当前页面读取文件。</p>
+  <p data-en="Keep both locations connected. A full read uses time and network bandwidth. Do not modify the folders during verification. Reselect the folders after adding, changing or removing files.">核对期间请保持设备连接，暂停改动目录。所有文件都会完整读取，大文件或网络共享会耗时并占用带宽。目录有新增、改动或删除后，请重新选择文件夹。</p>
+  <p data-en="Only files exposed by the browser are covered. Empty folders, hidden or inaccessible items, permissions, timestamps and file health are outside the check. A matching result alone is no reason to delete originals.">仅核对浏览器列出的文件。空目录、隐藏或无权读取的内容可能不在范围内。核对不覆盖权限、修改时间或照片能否打开。即使结果一致，也请独立确认备份后再处理原件。</p>
+  <p data-en="A possible move requires a unique nonempty file on both sides with the same digest and size. Related extensions only identify matching basenames, not actual media pairings.">仅对两边各自唯一、非空且内容相同的文件提示可能改名。关联扩展名仅指出原片中同目录同名的其他格式，不验证实际配对关系。</p>
+  <p data-en="Select only originals to create a manifest. JSON contains paths, sizes and digests. Use a trusted manifest. CSV covers the entire report, even when filtered. Protect these files. Limit per folder: 100,000 files. Manifest size limit: 48 MiB.">只选原片可单独生成清单。JSON 包含路径、大小和摘要，请妥善保管，只导入可信清单。CSV 始终导出全部核对结果。每个目录最多 10 万个文件，清单上限 48 MiB。</p>
+</dialog>
+<script>
+'use strict';
+const workerSource = "// Incremental SHA-256 for workers on plain HTTP. Constants and operations\n// follow FIPS 180-4, sections 4.1.2, 4.2.2, 5.3.3 and 6.2.\n(function () {\n  'use strict';\n\n  const K = new Int32Array([\n    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2\n  ]);\n\n  function rotr(x, bits) {\n    return (x >>> bits) | (x << (32 - bits));\n  }\n\n  class Sha256 {\n    constructor() {\n      this.state = new Int32Array([\n        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,\n        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19\n      ]);\n      this.words = new Int32Array(64);\n      this.tail = new Uint8Array(64);\n      this.tailView = new DataView(this.tail.buffer);\n      this.length = 0;\n      this.result = null;\n    }\n\n    update(bytes) {\n      if (this.result !== null) throw new Error('Digest already finalized');\n      if (!ArrayBuffer.isView(bytes) || bytes.BYTES_PER_ELEMENT !== 1) {\n        throw new TypeError('Expected a Uint8Array');\n      }\n      const size = bytes.byteLength;\n      const pending = this.length % 64;\n      if (!Number.isSafeInteger(this.length + size)) throw new RangeError('Input too large');\n      this.length += size;\n\n      // Only copy incomplete blocks. No reference to the incoming slice survives.\n      let offset = 0;\n      if (pending) {\n        offset = Math.min(64 - pending, size);\n        this.tail.set(bytes.subarray(0, offset), pending);\n        if (pending + offset < 64) return this;\n        this.compress(this.tailView, 0);\n      }\n      if (offset + 64 <= size) {\n        const view = new DataView(bytes.buffer, bytes.byteOffset, size);\n        while (offset + 64 <= size) {\n          this.compress(view, offset);\n          offset += 64;\n        }\n      }\n      if (offset < size) this.tail.set(bytes.subarray(offset));\n      return this;\n    }\n\n    compress(view, offset) {\n      const w = this.words;\n      const s = this.state;\n      for (let i = 0; i < 16; i++) w[i] = view.getInt32(offset + i * 4);\n      for (let i = 16; i < 64; i++) {\n        const x = w[i - 15];\n        const y = w[i - 2];\n        const sigma0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);\n        const sigma1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);\n        w[i] = (w[i - 16] + sigma0 + w[i - 7] + sigma1) | 0;\n      }\n\n      let a = s[0], b = s[1], c = s[2], d = s[3];\n      let e = s[4], f = s[5], g = s[6], h = s[7];\n      for (let i = 0; i < 64; i++) {\n        const sum1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);\n        const choose = (e & f) ^ (~e & g);\n        const t1 = (h + sum1 + choose + K[i] + w[i]) | 0;\n        const sum0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);\n        const majority = (a & b) ^ (a & c) ^ (b & c);\n        const t2 = (sum0 + majority) | 0;\n        h = g;\n        g = f;\n        f = e;\n        e = (d + t1) | 0;\n        d = c;\n        c = b;\n        b = a;\n        a = (t1 + t2) | 0;\n      }\n      s[0] += a;\n      s[1] += b;\n      s[2] += c;\n      s[3] += d;\n      s[4] += e;\n      s[5] += f;\n      s[6] += g;\n      s[7] += h;\n    }\n\n    hex() {\n      if (this.result !== null) return this.result;\n      const pending = this.length % 64;\n      this.tail[pending] = 0x80;\n      this.tail.fill(0, pending + 1);\n      if (pending >= 56) {\n        this.compress(this.tailView, 0);\n        this.tail.fill(0);\n      }\n      // 2^29 bytes = 2^32 bits. Keep the total byte count out of bitwise ops.\n      this.tailView.setUint32(56, Math.floor(this.length / 0x20000000));\n      this.tailView.setUint32(60, this.length * 8);\n      this.compress(this.tailView, 0);\n      this.result = Array.from(this.state, word => (word >>> 0).toString(16).padStart(8, '0')).join('');\n      return this.result;\n    }\n  }\n\n  if (typeof module !== 'undefined' && module.exports) {\n    module.exports = Sha256;\n    module.exports.Sha256 = Sha256;\n  } else {\n    self.Sha256 = Sha256;\n  }\n})();\n\n'use strict';\n\n// A packaged worker can also have digest.js prepended to its source.\n\n\nconst CHUNK_SIZE = 2 * 1024 * 1024;\n\nasync function hashFile({ id, file }) {\n  try {\n    const size = file.size;\n    if (!Number.isSafeInteger(size) || size < 0) throw new Error('Invalid file size');\n    const digest = new self.Sha256();\n    let lastUpdate = performance.now();\n    let bytes = 0;\n    do {\n      const end = Math.min(bytes + CHUNK_SIZE, size);\n      const chunk = file.slice(bytes, end);\n      const buffer = chunk.arrayBuffer\n        ? await chunk.arrayBuffer()\n        : new FileReaderSync().readAsArrayBuffer(chunk);\n      if (buffer.byteLength !== end - bytes) throw new Error('Incomplete read');\n      digest.update(new Uint8Array(buffer));\n      bytes = end;\n      const now = performance.now();\n      if (bytes < size && now - lastUpdate >= 150) {\n        self.postMessage({ id, bytes });\n        lastUpdate = now;\n      }\n    } while (bytes < size);\n    self.postMessage({ id, hash: digest.hex() });\n  } catch {\n    self.postMessage({ id, error: 'read' });\n  }\n}\n\n// Limit each worker to one active file, even if several jobs arrive together.\nlet queue = Promise.resolve();\nself.onmessage = ({ data }) => {\n  queue = queue.then(() => hashFile(data));\n};\n";
+const workerURL = URL.createObjectURL(new Blob([workerSource], {type:'text/javascript'}));
+/* All matching is case-sensitive and relative to the selected folder. */
+'use strict';
+const Inventory = (() => {
+  const CAP = 100000;
+  const MAX_MANIFEST = 48 * 1024 * 1024;
+  const format = 'photo-transfer-check/sha256/v1';
+  const order = ['failed', 'missing', 'changed', 'moved', 'extra', 'same'];
+
+  function checked(rows) {
+    if (!Array.isArray(rows) || !rows.length || rows.length > CAP) throw Error('count');
+    const seen = new Set();
+    let bytes = 0;
+    for (const r of rows) {
+      if (!r || typeof r.path !== 'string' || !r.path.length || r.path.length > 8192 ||
+          r.path.includes('\0') || r.path.split('/').some(x => !x || x === '..' || x === '.') ||
+          seen.has(r.path) || !Number.isSafeInteger(r.size) || r.size < 0) throw Error('invalid');
+      seen.add(r.path);
+      bytes += r.size;
+      if (!Number.isSafeInteger(bytes)) throw Error('count');
+    }
+    return rows;
+  }
+  function isName(name) {
+    return typeof name === 'string' && !!name.length && name.length <= 512 &&
+      !name.includes('/') && !name.includes('\0') && name !== '.' && name !== '..';
+  }
+  function directory(files) {
+    if (!files.length || files.length > CAP) throw Error('count');
+    const root = files[0].webkitRelativePath.split('/')[0];
+    if (!isName(root)) throw Error('invalid');
+    const rows = Array.from(files, file => {
+      if (!file.webkitRelativePath.startsWith(root + '/')) throw Error('invalid');
+      return { path: file.webkitRelativePath.slice(root.length + 1), size: file.size, file };
+    });
+    return { name: root, rows: checked(rows) };
+  }
+  function snapshot(list) {
+    if (!isName(list.name)) throw Error('invalid');
+    if (list.rows.some(r => !validHash(r.hash))) throw Error('failed');
+    const data = JSON.stringify({format, name:list.name, files:checked(list.rows).map(
+      ({path,size,hash}) => ({path,size,hash}))});
+    if (new Blob([data]).size > MAX_MANIFEST) throw Error('count');
+    return data;
+  }
+  const validHash = hash => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash);
+  function parse(text) {
+    if (typeof text !== 'string' || new Blob([text]).size > MAX_MANIFEST) throw Error('invalid');
+    let data;
+    try { data = JSON.parse(text); } catch { throw Error('invalid'); }
+    if (!data || data.format !== format || !isName(data.name)) throw Error('invalid');
+    const rows = checked(data.files).map(({path,size,hash}) => {
+      if (!validHash(hash)) throw Error('invalid');
+      return {path,size,hash};
+    });
+    return {name:data.name, rows, imported:true};
+  }
+  function key(row) { return row.size + ':' + row.hash; }
+  function uniqueByDigest(rows) {
+    const index = new Map();
+    for (const r of rows) {
+      if (!r.size || !validHash(r.hash)) continue;
+      index.set(key(r), index.has(key(r)) ? null : r);
+    }
+    return index;
+  }
+  // A sidecar is flagged only when its sibling actually occurs in the source.
+  function family(path) {
+    const match = /^(.*)\.(arw|dng|nef|raf|cr[23]|orf|rw2|heic|heif|jpe?g|png|tiff?|xmp|aae|mov|mp4)$/i.exec(path);
+    return match ? [match[1], match[2].toLowerCase()] : null;
+  }
+  function compare(source, copy) {
+    const target = new Map(checked(copy).map(r=>[r.path,r]));
+    const unmatched = [], results = [], counts = Object.fromEntries(order.map(k=>[k,0]));
+    const families = new Map();
+    const add = (status,a,b) => {
+      const path = (a || b).path;
+      results.push({status,path,a,b});
+      counts[status]++;
+    };
+    let unreadable = false;
+    for (const a of checked(source)) {
+      const pair = family(a.path);
+      if (pair) {
+        const [base,ext] = pair;
+        if (!families.has(base)) families.set(base,new Set());
+        families.get(base).add(ext);
+      }
+      const b = target.get(a.path);
+      if (b) target.delete(a.path);
+      if (!validHash(a.hash) || (b && !validHash(b.hash))) {
+        unreadable = true;
+        add('failed',a,b);
+      } else if (b) {
+        add(a.hash === b.hash && a.size === b.size ? 'same' : 'changed',a,b);
+      } else unmatched.push(a);
+    }
+    // A missing digest or duplicate content can make a suggested move ambiguous.
+    const left = uniqueByDigest(source), right = uniqueByDigest(copy);
+    unreadable ||= copy.some(r=>!validHash(r.hash));
+    for (const a of unmatched) {
+      const b = right.get(key(a));
+      if (!unreadable && left.get(key(a)) === a && b && target.has(b.path)) {
+        target.delete(b.path);
+        add('moved',a,b);
+      } else add('missing',a,null);
+    }
+    for (const b of target.values()) add(validHash(b.hash)?'extra':'failed',null,b);
+    for (const r of results) {
+      const p = r.a && family(r.path);
+      if (p && r.status !== 'same') {
+        const other = [...families.get(p[0])].filter(ext=>ext!==p[1]).sort();
+        if (other.length) r.siblings = other.join(', ');
+      }
+    }
+    results.sort((x,y)=>order.indexOf(x.status)-order.indexOf(y.status) ||
+      (x.path<y.path ? -1 : x.path>y.path ? 1 : 0));
+    return {results,counts};
+  }
+  function csv(rows) {
+    function cell(s) {
+      let value = String(s??'');
+      if (/^(?:[\s\uFEFF]*[=+@\-＝＋－＠]|[\t\r\n])/.test(value)) value = "'" + value;
+      return '"' + value.replaceAll('"','""') + '"';
+    }
+    const table = [['status','source','copy','source_bytes','copy_bytes',
+      'source_sha256','copy_sha256','source_sibling_extensions']];
+    for (const {status,a,b,siblings} of rows) {
+      table.push([status,a?.path,b?.path,a?.size,b?.size,a?.hash,b?.hash,siblings]);
+    }
+    return '\uFEFF' + table.map(row=>row.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+  return {directory, compare, csv, snapshot, parse, order, MAX_MANIFEST};
+})();
+if (typeof module !== 'undefined') module.exports = Inventory;
+
+'use strict';
+const el = id => document.getElementById(id);
+let en = !navigator.language.startsWith('zh');
+const tr = (zh, english) => en ? english : zh;
+const labels = {
+  all:['全部','All'], same:['一致','Match'], changed:['内容不同','Changed'],
+  failed:['读取失败','Read failed'], missing:['副本缺少','Missing'], extra:['副本多出','Extra'],
+  moved:['可能改名','Possible move'], diff:['差异及未核实','Review'],
+};
+const escapeName = s => s.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,
+  c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+const sizes = n => {
+  const k = Math.min(4,Math.floor(Math.log(Math.max(1,n))/Math.log(1024)));
+  return (n/1024**k).toFixed(k?1:0)+' '+['B','KiB','MiB','GiB','TiB'][k];
+};
+const volume = list => list.rows.reduce((n,r)=>n+r.size,0);
+const node = (tag,text,cls='') => {
+  const tagNode=document.createElement(tag);
+  tagNode.textContent=text;
+  tagNode.className=cls;
+  return tagNode;
+};
+const errors = {
+  invalid:['清单或目录无效。请检查文件名是否重复，或重新从原片生成清单。','Invalid folder or manifest. Check for repeated paths or make a fresh manifest.'],
+  count:['目录为空或超过上限。每次最多核对每边 10 万个文件，清单不超过 48 MiB。','Empty folder or limit exceeded. Use up to 100,000 files per side and a manifest up to 48 MiB.'],
+  worker:['文件读取组件未能启动，请刷新后用桌面版 Chrome 或 Edge 重试。','The file reader failed. Refresh and use desktop Chrome or Edge.'],
+  stopped:['已停止。没有生成未完成的核对结果。','Stopped. No partial report was created.'],
+  failed:['部分原片无法读取，请检查权限、文件变动和共享目录连接。','Some originals could not be read. Check permissions, file changes and the share connection.'],
+  imported:['清单已载入。请选择副本，清单代表保存时的原片状态。','Manifest loaded. Choose the copy to compare against the saved state.'],
+  saved:['原片清单已生成。请保存好清单文件，避免外传文件名。','Manifest generated. Keep it private as it contains file names.'],
+};
+const state = { A:null,B:null,demo:false };
+let job=null, report=null, tab='all', page=0, notice='', importing=false;
+const LIMIT=30;
+function language() {
+  document.documentElement.lang=en?'en':'zh-CN';
+  for (const d of document.querySelectorAll('[data-en]')) {
+    if (!d.dataset.zh) d.dataset.zh=d.textContent;
+    d.textContent=tr(d.dataset.zh,d.dataset.en);
+  }
+  document.title=tr('相册迁移核对','Photo Transfer Check');
+  el('lang').textContent=tr('EN','中文');
+  el('search').placeholder=tr('查找文件名或路径','Find a file or path');
+  render();
+}
+function render() {
+  const busy=!!job||importing;
+  for (const id of ['A','B']) {
+    const d=state[id];
+    const tip=id==='A'?tr('相机卡、电脑或之前保存的清单','Camera card, computer or saved manifest'):
+      tr('已连接的 NAS 共享目录或移动硬盘','Mounted NAS share or external drive');
+    el('name'+id).textContent=d?(d.imported?tr('清单 ','Manifest '):'')+escapeName(d.name)+
+      ' / '+d.rows.length+tr(' 个文件',' files')+' / '+sizes(volume(d)):tip;
+    el('side'+id).classList.toggle('selected',!!d);
+    el('select'+id).textContent=d?tr('更换文件夹','Change folder'):tr('选择文件夹','Select folder');
+    el('select'+id).disabled=busy;
+  }
+  el('message').textContent=notice?tr(...errors[notice]):'';
+  el('clear').hidden=busy||!(state.A||state.B);
+  el('again').hidden=busy||!!state.B||notice!=='saved';
+  el('import').disabled=busy;
+  el('demo').disabled=busy;
+  el('lang').disabled=busy;
+  el('work').hidden=el('cancel').hidden=!job;
+  el('start').hidden=!!job;
+  el('start').disabled=busy||!state.A||(!state.B&&state.A.imported);
+  el('start').textContent=state.A&&!state.B&&!state.A.imported?tr('生成原片清单','Create manifest'):tr('开始核对','Verify files');
+  el('tips').hidden=!!report;
+  el('report').hidden=!report;
+  if (!report) return;
+  el('save').hidden=state.A.imported||state.A.rows.some(r=>!r.hash);
+  const issueCount=report.results.length-report.counts.same;
+  const intro=state.demo?tr('示例文件  /  ','Demo files  /  '):'';
+  el('outcome').textContent=intro+(issueCount?
+    tr(issueCount+' 项需要查看',issueCount+' to review'):tr('所选文件全部一致','All selected files match'));
+  el('reportnote').textContent=tr('相同路径且内容一致的文件有 '+report.counts.same+' 个。展开条目可看路径、字节数和 SHA-256。',report.counts.same+' identical files at matching paths. Expand a row for sizes and SHA-256.')+
+    (state.A.imported?tr(' 本次使用原片清单。',' Compared to the saved manifest.'):'')+
+    (report.counts.failed?tr(' 存在读取失败，未推测改名。',' Read errors disabled move detection.'):'')+
+    (!issueCount?tr(' 仅覆盖浏览器列出的文件。清理原件前，请另行确认两边位置独立且副本可恢复。',' Only browser-visible files are covered. Verify that the backup is independent and restorable before removing originals.'):'')+
+    tr(' 目录有改动请重新选择。',' Reselect folders after changes.');
+  const tabs=el('tabs');
+  tabs.replaceChildren();
+  for (const t of ['all','diff',...Inventory.order]) {
+    const n=t==='all'?report.results.length:t==='diff'?issueCount:report.counts[t];
+    if (!n) continue;
+    const btn=node('button',tr(...labels[t])+' '+n);
+    btn.dataset.key=t;
+    btn.setAttribute('aria-pressed',String(tab===t));
+    btn.onclick=()=>{tab=t;page=0;render();el('tabs').querySelector('[aria-pressed=true]').focus()};
+    tabs.append(btn);
+  }
+  showRows();
+}
+function showRows() {
+  if(!report)return;
+  const search=el('search').value.toLowerCase();
+  const keep=report.results.filter(r=>
+    (tab==='all'||(tab==='diff'?r.status!=='same':r.status===tab))&&
+    (!search||r.path.toLowerCase().includes(search)||r.b?.path.toLowerCase().includes(search)));
+  const from=page*LIMIT, to=Math.min(keep.length,from+LIMIT);
+  const box=el('rows');
+  box.replaceChildren();
+  if (!keep.length)box.append(node('p',tr('没有匹配的文件。','No matching files.')));
+  for (const r of keep.slice(from,to)) {
+    const line=node('details',''), title=node('summary',''), name=node('strong',escapeName(r.path));
+    if(r.status==='moved')name.append(node('small','→ '+escapeName(r.b.path)));
+    if(r.siblings)name.append(node('small',tr('原片中同名的其他格式 ','Other source extensions ')+r.siblings));
+    title.append(node('span',tr(...labels[r.status]),'status '+r.status),name,
+      node('span',r.a&&r.b&&r.a.size!==r.b.size?sizes(r.a.size)+' → '+sizes(r.b.size):sizes((r.a||r.b).size),'size'));
+    const detail=node('div','','details');
+    for(const [label,f] of [[tr('原片','Source'),r.a],[tr('副本','Copy'),r.b]]) {
+      if (f)detail.append(node('code',label+' / '+escapeName(f.path)+' / '+f.size+' B / '+(f.hash||tr('未读完','Incomplete'))));
+    }
+    line.append(title,detail);
+    box.append(line);
+  }
+  el('page').textContent=keep.length?(from+1)+'–'+to+' / '+keep.length:'0';
+  el('prev').disabled=page===0;
+  el('next').disabled=to>=keep.length;
+}
+function clearReport() {
+  page=0; tab='all'; notice=''; report=null; el('search').value='';
+  el('rows').replaceChildren(); el('working').textContent='';
+}
+function clear() {
+  clearReport();
+  Object.assign(state,{A:null,B:null,demo:false});
+}
+function selected(id,d) {
+  if(state.demo)clear();
+  clearReport();
+  state[id]=d;
+  if(d.imported)notice='imported';
+  render();
+}
+function invalidSelection(id,err) {
+  if (state.demo) clear();
+  clearReport();
+  state[id]=null;
+  notice=err.message==='count'?'count':'invalid';
+  render();
+}
+function exportFile(name,data,type) {
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const a=node('a','');
+  a.href=url;
+  a.download=name;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function saveManifest() {
+  try {
+    exportFile('photo-source.json',Inventory.snapshot(state.A),'application/json');
+    notice='saved';
+  } catch(e) { notice=errors[e.message]?e.message:'invalid'; }
+}
+function end(reason='') {
+  if (job) job.worker.terminate();
+  job=null;
+  el('working').textContent='';
+  notice=reason;
+  render();
+}
+function start() {
+  if (job || !state.A || (state.A.imported&&!state.B))return;
+  clearReport();
+  const queue=[...(state.A.imported?[]:state.A.rows),...(state.B?state.B.rows:[])];
+  const total=queue.reduce((n,r)=>n+r.size,0);
+  let i=0,done=0,last=0,worker;
+  for (const r of queue)delete r.hash;
+  try { worker = new Worker(workerURL); } catch { end('worker');return; }
+  job={worker};
+  render();
+  function update(offset,force=false) {
+    const now=performance.now();
+    if(!force&&now-last<100)return;
+    last=now;
+    const fraction=total?(done+offset)/total:i/queue.length;
+    el('progress').value=fraction;
+    el('percent').textContent=Math.floor(100*fraction)+'%';
+    el('position').textContent=tr('正在读取 ','Reading ')+(i+1)+' / '+queue.length;
+    el('working').textContent=escapeName(queue[i].path);
+  }
+  function step() {
+    if (i===queue.length) {
+      try {
+        if(state.B) {
+          report=Inventory.compare(state.A.rows,state.B.rows);
+          tab=report.results.length===report.counts.same?'all':'diff';
+        } else saveManifest();
+        end(notice);
+      }catch { end('invalid'); }
+      return;
+    }
+    update(0,i===0);
+    try {worker.postMessage({id:i,file:queue[i].file})} catch {end('worker')}
+  }
+  worker.onmessage=({data})=>{
+    if(job?.worker!==worker||data.id!==i)return;
+    if (data.bytes!==undefined){update(data.bytes);return;}
+    if(data.hash)queue[i].hash=data.hash;
+    done+=queue[i].size;
+    i++;step();
+  };
+  worker.onerror=worker.onmessageerror=()=>{if(job?.worker===worker)end('worker')};
+  step();
+}
+for (const id of ['A','B']) {
+  const file=el('folder'+id);
+  el('select'+id).onclick=()=>file.click();
+  file.onchange=()=>{
+    try { selected(id,Inventory.directory(file.files)); }
+    catch(e) {invalidSelection(id,e);}
+    finally { file.value=''; }
+  };
+}
+el('import').onclick=()=>el('manifest').click();
+el('manifest').onchange=async e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  importing=true;clearReport();render();
+  try {
+    if(f.size>Inventory.MAX_MANIFEST)throw Error('count');
+    selected('A',Inventory.parse(await f.text()));
+  } catch(err) {invalidSelection('A',err);}
+  finally { importing=false; e.target.value=''; render(); }
+};
+el('lang').onclick=()=>{en=!en;language()};
+el('clear').onclick=()=>{clear();render()};
+el('help').onclick=()=>el('instructions').showModal();
+el('close').onclick=()=>el('instructions').close();
+el('start').onclick=start;
+el('cancel').onclick=()=>end('stopped');
+el('save').onclick=()=>{saveManifest();render()};
+el('again').onclick=el('save').onclick;
+el('csv').onclick=()=>exportFile('photo-check.csv',Inventory.csv(report.results),'text/csv;charset=utf-8');
+el('prev').onclick=()=>{page--;showRows()};
+el('next').onclick=()=>{page++;showRows()};
+el('search').oninput=()=>{page=0;showRows()};
+el('demo').onclick=()=>{
+  clear();
+  state.demo=true;
+  const make=(path,data)=>{
+    const file = new File([data],path.split('/').pop());
+    return {path,file,size:file.size};
+  };
+  const shared=()=>[make('2026/IMG_0381.HEIC','sample-a'),make('2026/IMG_0420.JPG','sample-b')];
+  state.A={name:tr('相机卡示例','Camera demo'),rows:[...shared(),make('2026/IMG_0381.MOV','clip'),
+    make('2026/IMG_0420.XMP','1012'),make('2026/IMG_0478.JPG','sunset')]};
+  state.B={name:tr('共享目录示例','NAS demo'),rows:[...shared(),make('2026/IMG_0420.XMP','1013'),
+    make('2026/Sunset.JPG','sunset'),make('2026/NOTES.txt','note')]};
+  start();
+};
+language();
+
+</script>
+</body>
+</html>
