@@ -473,8 +473,9 @@ const BaselineAudit = (() => {
         info.count++;
         // 路径采用 JavaScript 的固定字符串顺序，不依赖当前语言。
         if (row.path < info.first) info.first = row.path;
-      } else {
-        // 每种内容只需维护计数和一个可供人工复核的候选位置。
+      }
+      // 每种内容只需维护计数和一个可供人工复核的候选位置。
+      else {
         hashes.set(key, { count: 1, first: row.path });
       }
     }
@@ -680,8 +681,9 @@ const LocalSources = (() => {
     // JSON 可携带 UTF-8 文件头，但不允许无效字节序列。
     try {
       text = new TextDecoder('utf-8', { fatal: true }).decode(data);
-    } catch {
-      // 不向页面泄漏浏览器抛出的错误正文。
+    }
+    // 不向页面泄漏浏览器抛出的错误正文。
+    catch {
       throw new Error('invalid');
     }
     return Inventory.parse(text);
@@ -698,8 +700,9 @@ const LocalSources = (() => {
     // 工作线程初始化失败也要释放临时地址。
     try {
       worker = new Worker(url);
-    } finally {
-      // 浏览器构造线程时已取得脚本引用，无需常驻临时地址。
+    }
+    // 浏览器构造线程时已取得脚本引用，无需常驻临时地址。
+    finally {
       URL.revokeObjectURL(url);
     }
     // 整个文件夹只创建一次线程。任何文件读取失败均不返回部分目录。
@@ -715,6 +718,7 @@ const LocalSources = (() => {
         signal.removeEventListener('abort', cancel);
         // 只有完成所有行时才交还目录，且行里已经没有原始 File 对象。
         if (reason) reject(new Error(reason));
+        // 所有文件指纹都已生成后才返回完整目录。
         else resolve(selection);
       }
 
@@ -772,8 +776,9 @@ const LocalSources = (() => {
       // 发送首条线程消息失败时同样释放资源。
       try {
         advance();
-      } catch {
-        // 线程不可用时，用户仍可改用已保存的清单。
+      }
+      // 线程不可用时，用户仍可改用已保存的清单。
+      catch {
         finish('failed');
       }
     });
@@ -787,10 +792,12 @@ const LocalSources = (() => {
     link.download = filename;
     // 临时挂载以兼容本地文件模式下的桌面浏览器。
     document.body.append(link);
+    // 即使浏览器拒绝保存，也要释放为这次下载创建的临时资源。
     try {
       link.click();
-    } finally {
-      // 浏览器取得下载数据后延迟 30 秒释放临时地址，避免打断保存对话框。
+    }
+    // 浏览器取得下载数据后延迟 30 秒释放临时地址，避免打断保存对话框。
+    finally {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(address), 30000);
     }
@@ -846,8 +853,9 @@ const LocalSources = (() => {
     if (key) {
       const code = key === 'count' ? 'countError' : key;
       el('error').textContent = tr(['countError', 'tooLarge', 'invalid', 'noFolder'].includes(code) ? code : 'failed');
-    } else {
-      // 清空提示文字，避免读屏软件仍读出上一项问题。
+    }
+    // 清空提示文字，避免读屏软件仍读出上一项问题。
+    else {
       el('error').textContent = '';
     }
   }
@@ -877,8 +885,9 @@ const LocalSources = (() => {
     // 读取中避免交叉覆盖，保留显式取消动作。
     if (task) {
       el('progress').textContent = task.kind === 'json' ? tr('reading') : tr('scanning', task);
-    } else {
-      // 只有三个来源全部就绪时才激活核对按钮。
+    }
+    // 只有三个来源全部就绪时才激活核对按钮。
+    else {
       el('progress').textContent = tr('done', { n });
     }
   }
@@ -899,8 +908,9 @@ const LocalSources = (() => {
       // 只允许整份本工具的清单，或完整读取所有目录项。
       if (kind === 'json') {
         source = await LocalSources.manifest(files[0], signal);
-      } else {
-        // 大文件夹不必每次更新 DOM，首尾和每 25 项同步一次即可。
+      }
+      // 大文件夹不必每次更新 DOM，首尾和每 25 项同步一次即可。
+      else {
         source = await LocalSources.folder(files, (count, total) => {
           // 只更新当前任务的进度。
           if (pending === task && (count === 1 || count === total || count % 25 === 0)) {
@@ -911,11 +921,15 @@ const LocalSources = (() => {
       }
       // 异步读取完成后再次确认这项工作没有被取消或替换。
       if (pending === task) sources[i] = source;
-    } catch (error) {
-      // 用户取消不应变成红色报错，其他失败保留空槽位供重选。
+    }
+    // 用户取消不应变成红色报错，其他失败保留空槽位供重选。
+    catch (error) {
+      // 仅当前读取失败时展示提示，撤销或换盘后忽略上一项的消息。
       if (pending === task && error.message !== 'cancelled') problem(error.message);
-    } finally {
-      // 迟到的回调不能解除另一轮读取设置的按钮锁。
+    }
+    // 迟到的回调不能解除另一轮读取设置的按钮锁。
+    finally {
+      // 当前读取结束时恢复选择按钮，并用已经成功的来源重绘选择区。
       if (pending === task) {
         task = null;
         renderInputs();
@@ -933,8 +947,9 @@ const LocalSources = (() => {
     if (kind === 'dir') {
       input.setAttribute('webkitdirectory', '');
       input.multiple = true;
-    } else {
-      // 文件扩展名仅作筛选，实际仍由解析器逐项校验。
+    }
+    // 文件扩展名仅作筛选，实际仍由解析器逐项校验。
+    else {
       input.accept = '.json,application/json';
     }
     input.addEventListener('change', () => readSource(i, kind, input.files));
@@ -953,11 +968,13 @@ const LocalSources = (() => {
     // 切换来源或开始另一任务后不再接受旧按钮事件。
     if (!sources[i] || sample || task) return;
     problem();
+    // 导出前重新校验名称、指纹和体积，保证旧版也能成功读回。
     try {
       const data = Inventory.snapshot(sources[i]);
       LocalSources.download(['photo-reference.json', 'photo-a.json', 'photo-b.json'][i], data, 'application/json');
-    } catch (error) {
-      // 快照导出依照旧版的 48 MiB 上限，太大时不分割或截断。
+    }
+    // 快照导出依照旧版的 48 MiB 上限，太大时不分割或截断。
+    catch (error) {
       problem(error.message === 'count' ? 'tooLarge' : error.message);
     }
   }
@@ -965,6 +982,7 @@ const LocalSources = (() => {
   // 按基准、A、B 顺序渲染选择区。每一行包含来源、类型、文件数和独立保存动作。
   function renderInputs() {
     el('inputs').replaceChildren();
+    // 依次绘制历史、A、B 三个来源，分别保留自己的按钮和名称。
     for (const [i, key] of labels.entries()) {
       // 当前行没有读取前展示就地引导，读取后只显示经过校验的名称和条数。
       const data = sources[i];
@@ -993,12 +1011,14 @@ const LocalSources = (() => {
   function diagram() {
     const data = BaselineAudit.demo();
     el('diagram-lists').replaceChildren();
+    // 分别绘制旧清单和两份模拟备份的卡片。
     for (const [i, key] of ['old', 'a', 'b'].entries()) {
       // 图中不使用真实文件，路径标签也始终为示例里的固定名称。
       const tile = make('div', 'tile');
       const header = make('div', 'tile-head');
       header.append(make('span', '', tr(key)), make('b', '', data[i].length));
       tile.append(header);
+      // 按历史记录顺序对齐卡片中的条目，以便直观看出遗漏。
       for (const row of data[0]) {
         // 与旧清单相同的行在同一位置对齐，方便看出两处同时缺失。
         const exists = data[i].some(item => item.path === row.path);
@@ -1035,6 +1055,7 @@ const LocalSources = (() => {
     // 桌面展示表头，手机改为在两份备份各自的内容前显示标签。
     for (const key of ['location', 'a', 'b']) head.append(make('span', '', tr(key)));
     el('list').replaceChildren(head);
+    // 只显示当前页的记录，避免大目录创建过多元素。
     for (const row of entries.slice(start, end)) {
       // 历史文件名永远作为文本，禁止从导入内容构造脚本、链接和标记。
       const entry = make('article', 'entry');
@@ -1059,6 +1080,7 @@ const LocalSources = (() => {
     // 复用全量数据，导出不会因分页或过滤漏掉其他差异。
     entries = key === 'all' ? report.rows : report.rows.filter(row =>
       key === 'check' ? row.status !== 'same' : row.status === key);
+    // 同步所有筛选按钮的可访问性状态，保证只有当前类别被选中。
     for (const button of el('filters').children) {
       // 采用标准按下状态向读屏软件说明当前选择。
       button.setAttribute('aria-pressed', String(button.dataset.filter === key));
@@ -1078,6 +1100,7 @@ const LocalSources = (() => {
     if (keys.length > 1) keys.push('all');
     el('filters').replaceChildren();
     el('filters').setAttribute('aria-label', tr('filters'));
+    // 仅为有结果的分类建立按钮和计数标签。
     for (const key of keys) {
       // 每个筛选按钮均包含条数和键盘支持。
       const button = control(key, () => chooseFilter(key));
@@ -1101,8 +1124,9 @@ const LocalSources = (() => {
     if (sample) {
       el('headline').textContent = tr('headlineDemo');
       el('explain').textContent = tr('demoAdvice');
-    } else {
-      // 比对依据始终是历史内容，未匹配并不代表文件永久丢失。
+    }
+    // 比对依据始终是历史内容，未匹配并不代表文件永久丢失。
+    else {
       el('headline').textContent = report.lostContents ? tr(report.lostContents === 1 ? 'lostOne' : 'lost', { n: report.lostContents })
         : issues ? tr(issues === 1 ? 'reviewOne' : 'review', { n: issues }) : tr('clean');
       el('explain').textContent = tr(report.equal ? 'equal' : 'differs') + (issues ? ' ' + tr('decide') : '');
@@ -1125,8 +1149,9 @@ const LocalSources = (() => {
     if (sample) {
       el('inputs').replaceChildren();
       diagram();
-    } else {
-      // 正常操作只画出三行当前来源，无需重新选择文件。
+    }
+    // 正常操作只画出三行当前来源，无需重新选择文件。
+    else {
       renderInputs();
     }
     problem(message);
@@ -1177,12 +1202,14 @@ const LocalSources = (() => {
     // 同时检查状态和控件，避免快速双击产生旧结果。
     if (task || sample || !sources.every(Boolean)) return;
     invalidate();
+    // 仅在完整比对及报告绘制都成功时才把焦点移至结果。
     try {
       report = BaselineAudit.compare(...sources.map(s => s.rows));
       renderReport();
       el('headline').focus();
-    } catch (error) {
-      // 数据或内存异常时撤回潜在的不完整报告。
+    }
+    // 数据或内存异常时撤回潜在的不完整报告。
+    catch (error) {
       invalidate();
       problem(error.message);
     }
@@ -1208,10 +1235,12 @@ const LocalSources = (() => {
     // 禁止导出空报告、示例和旧报告。
     if (sample || task || !report || report.rows.length === report.counts.same) return;
     problem();
+    // 生成全部差异后再发起本机下载，报告过大时不导出截断文件。
     try {
       LocalSources.download('photo-backup-review.csv', BaselineAudit.csv(report), 'text/csv;charset=utf-8');
-    } catch (error) {
-      // 体积过大或本地下载失败时保留可供查看的原报告。
+    }
+    // 体积过大或本地下载失败时保留可供查看的原报告。
+    catch (error) {
       problem(error.message);
     }
   });
