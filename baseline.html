@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 离线包只允许本页脚本、样式、内嵌图标和本地计算线程。禁止建立数据连接及表单提交。 -->
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="用一份历史清单对照两份备份，留意同时漏掉的照片和视频。只在本机读取，也能离线使用。">
+  <title>备份复核 · 相册迁移核对</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+DQogIDxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgcng9IjI0IiBmaWxsPSIjMTc0OTM3Ii8+DQogIDxyZWN0IHg9IjIyIiB5PSIxNCIgd2lkdGg9IjUzIiBoZWlnaHQ9IjU3IiByeD0iNyIgZmlsbD0iIzlhZDlhYSIgdHJhbnNmb3JtPSJyb3RhdGUoMTAgNDggNDMpIi8+DQogIDxyZWN0IHg9IjE0IiB5PSIyMSIgd2lkdGg9IjUzIiBoZWlnaHQ9IjU3IiByeD0iNyIgZmlsbD0iI2ZmZmJlYSIgc3Ryb2tlPSIjMTc0OTM3IiBzdHJva2Utd2lkdGg9IjMiLz4NCiAgPGNpcmNsZSBjeD0iMzEiIGN5PSIzNyIgcj0iNiIgZmlsbD0iI2UzYWE0MyIvPg0KICA8cGF0aCBkPSJNMjEgNjFsMTEtMTIgNyA3IDEyLTE2IDkgMTJ2MTJIMjF6IiBmaWxsPSIjNDM4YjYwIi8+DQogIDxjaXJjbGUgY3g9IjcwIiBjeT0iNjkiIHI9IjE5IiBmaWxsPSIjZDBmNjgyIiBzdHJva2U9IiMxNzQ5MzciIHN0cm9rZS13aWR0aD0iNCIvPg0KICA8cGF0aCBkPSJNNjEgNjlsNiA2IDEyLTEzIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNzQ5MzciIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQo8L3N2Zz4NCg==">
+  <style>/* 使用本地系统字体。纸色背景、深松绿和少量橙色分别表示页面、操作和待复核项。 */
+:root{color-scheme:light;--ink:#163f35;--sub:#52675e;--paper:#f7f7ef;--light:#fffefa;--line:#d5dfd4;--green:#174c3e;--lime:#d9f7a3;--rust:#a33e1e;--sand:#ffedd5;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+p,h1,h2,h3,figure{margin:0}
+button,summary{font:inherit;font-weight:650;cursor:pointer;color:var(--ink)}
+button{padding:9px 16px;min-height:42px;border:1px solid #bfcec1;background:var(--light);border-radius:10px;line-height:1.35;font-size:14px}
+button:hover:not(:disabled){border-color:var(--ink);background:#ebf3e6}
+button:focus-visible,summary:focus-visible{outline:3px solid #be5b26;outline-offset:4px}
+button:disabled{cursor:default;opacity:.54}
+button.solid{border-color:var(--green);background:var(--green);color:white;min-height:48px;padding:11px 23px;font-size:16px}
+button.solid:not(:disabled):hover{background:#0c362b}
+button.link{color:var(--green);border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:5px;padding-inline:8px}
+.wrap{width:min(1088px,calc(100% - 80px));margin-inline:auto}
+.muted,.small,.explain{color:var(--sub)}
+.small{font-size:13px;line-height:1.7}
+.actions,.top-actions,.mast,.brand,.heading,.toolbar,.notice,.pager,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mast,.heading,.notice,.pager,footer{justify-content:space-between}
+/* 短导航条将语言按钮和应用名称置于首屏。 */
+.top{border-bottom:1px solid var(--line)}
+.mast{min-height:74px;padding:14px 0}
+.brand strong{font-size:18px;letter-spacing:-.03em}
+.brand span{border-left:1px solid #c5d3c4;padding-left:13px}
+.privacy,.brand span{font-size:14px;color:var(--sub)}
+.privacy:before{content:"";display:inline-block;width:8px;height:8px;background:#458551;border-radius:50%;margin-right:7px}
+#lang{padding:7px 13px;min-height:36px;background:transparent;border-radius:20px}
+/* 左边讲问题、右边逐列画出五条历史记录，以虚线标出两边共同缺失的文件。 */
+.hero{display:grid;grid-template-columns:1.14fr 1fr;align-items:center;gap:48px;padding:46px 0}
+.kicker{font-size:13px;letter-spacing:.055em;font-weight:750;color:var(--sub)}
+.copy .kicker{display:inline-flex;align-items:center;gap:9px}
+.copy .kicker:before{content:"";background:var(--ink);height:2px;width:25px}
+h1{font-size:clamp(30px,3.64vw,47px);line-height:1.22;letter-spacing:-.04em;font-weight:760;text-wrap:balance}
+.copy h1{margin:13px 0 16px}
+.copy p{max-width:32em;color:var(--sub);line-height:1.8}
+.copy .actions{margin-top:24px;gap:16px}
+.diagram{padding:24px 30px 19px;border-radius:23px;color:#f8fdec;background-color:var(--ink);background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:14px 14px;box-shadow:0 11px 0 -6px #d6e3d3}
+.diagram-top,.tile-head,.strip{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.diagram-top{font-size:14px;font-weight:620;margin-bottom:19px}
+.eq{font:700 14px var(--mono);color:var(--lime);border:1px solid #85a68a;border-radius:30px;padding:5px 12px;white-space:nowrap}
+#diagram-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.tile{background:#f8f9ed;color:var(--ink);padding:11px;border-radius:11px}
+.tile:first-child{background:var(--lime)}
+.tile-head{margin-bottom:10px;font-size:13px;font-weight:650}
+.tile-head b{font:650 22px var(--mono)}
+.strip{position:relative;justify-content:flex-start;background:#deeadb;border-radius:4px;height:17px;margin:4px 0;padding:0 5px}
+.strip:before,.strip:after{content:"";display:block;background:#799984}
+.strip:before{width:8px;height:8px;border-radius:2px}
+.strip:after{width:52%;height:3px;border-radius:10px}
+.strip:nth-child(4):after{width:67%}
+.strip:nth-child(3){background:#ffcd95}
+.strip:nth-child(3):after,.strip:nth-child(3):before{background:#a54625}
+.strip.miss{background:#fff7ea;border:1.5px dashed #bb512b}
+.strip.miss:after,.strip.miss:before{display:none}
+figcaption{font:13px var(--mono);display:flex;align-items:center;gap:9px;margin-top:15px;color:#ffe3c7}
+.dash{width:20px;border-top:2px dashed #ffb887}
+/* 实际读取区域保留独立的三行来源。选取按钮和保存按钮只作用于当前条目。 */
+#desk{margin:36px 0 24px}
+#desk h1{font-size:32px}
+.heading{margin-bottom:22px}
+.heading p{margin-top:6px;font-size:15px}
+#inputs,#report{border:1px solid var(--line);border-radius:18px;background:var(--light);overflow:hidden}
+.source{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;padding:19px 24px}
+.source+.source,.entry+.entry{border-top:1px solid var(--line)}
+.letter{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;font:700 18px var(--mono);background:#e3eee2}
+.source:first-child .letter{background:var(--lime)}
+.source h3{font-size:17px}
+.source p,.path{overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:isolate}
+.source p{font-size:14px;color:var(--sub);margin-top:4px}
+.source .actions{gap:8px}
+.toolbar{margin:19px 0 10px}
+#progress{font-size:14px}
+#error{background:var(--sand);color:#823416;border-radius:12px;padding:15px;margin-block:15px}
+/* 辅助阅读时使用文字判断状态，不依赖背景色。筛选只影响页面，报告始终覆盖全部差异。 */
+.notice{background:#e6f1dd;padding:23px 27px;flex-wrap:nowrap}
+.notice.warn{background:#ffebd3}
+.notice.warn .kicker,.badge.warn{color:var(--rust)}
+h2{margin:4px 0 5px;font-size:clamp(20px,2vw,26px);letter-spacing:-.02em;line-height:1.35}
+.explain{font-size:14px}
+.notice button{flex:none}
+.filters{padding:16px 24px 12px;display:flex;flex-wrap:wrap;gap:8px}
+.filters button{border-radius:100px;font-weight:550;min-height:36px;font-size:13px;line-height:1.3;padding:7px 13px}
+.filters button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.entry,.table-head{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr);gap:24px;padding:16px 0}
+#list{margin:0 26px}
+.table-head{padding-top:8px;padding-bottom:8px;font-size:13px;font-weight:680;color:var(--sub);border-bottom:1px solid var(--line)}
+.entry>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0}
+.path{max-width:100%;font:14px/1.5 var(--mono);color:#173832;tab-size:2}
+.entry b{font-size:14px}
+.badge{font-weight:680;font-size:13px;line-height:1.4;color:#2d5b46}
+.badge.warn{color:#9e3d1b}
+.badge.warn:before{content:"!";display:inline-grid;place-items:center;background:var(--sand);border-radius:50%;width:17px;height:17px;margin-right:6px}
+.mobile-label{display:none}
+.pager{padding:15px 25px;justify-content:center;font-size:14px;gap:18px}
+#note{border-top:1px solid var(--line);margin:0 26px;padding-block:13px}
+details{border-bottom:1px solid var(--line);border-top:1px solid var(--line);padding:16px 0;margin-top:25px}
+details p,li{font-size:14px;margin:9px 0;color:var(--sub)}
+summary{padding:3px 0}
+footer{font-size:12px;margin:22px 0 36px;color:var(--sub)}
+footer span:last-child{font:11px var(--mono);letter-spacing:.08em}
+/* 中等宽度先把各行操作移到来源名称下方，避免挤压较长文件夹名。 */
+@media(max-width:960px){
+  .wrap{width:calc(100% - 48px)}
+  .hero{gap:24px;grid-template-columns:1.05fr 1fr}
+  .diagram{padding:19px}
+  .tile{padding:8px}
+  #diagram-lists{gap:6px}
+  .source{grid-template-columns:42px minmax(0,1fr);gap:11px}
+  .source .actions{grid-column:2}
+  .brand span{display:none}
+}
+/* 窄屏把两份备份折成并排小节，旧路径单独占一行，保持超长路径可读。 */
+@media(max-width:720px){
+  .wrap{width:calc(100% - 34px)}
+  .mast{min-height:60px;padding:11px 0;gap:5px}
+  .brand{gap:8px}
+  .brand strong{font-size:16px}
+  .brand svg{width:30px;height:30px}
+  .privacy{display:none}
+  .hero{grid-template-columns:1fr;padding:28px 0 24px;gap:23px}
+  .copy h1{margin:10px 0 12px;font-size:clamp(26px,7.3vw,36px)}
+  .copy p{font-size:15px;line-height:1.6}
+  .copy .actions{gap:8px;margin-top:16px}
+  .diagram{padding:15px 17px 13px;border-radius:16px}
+  .diagram-top{margin-bottom:12px}
+  figcaption{margin-top:11px}
+  .strip{height:12px;margin:3px 0}
+  .strip:before{height:6px;width:6px}
+  .tile-head{margin-bottom:4px;font-size:12px;flex-wrap:wrap}
+  .tile-head b{font-size:18px}
+  .notice{flex-direction:column;align-items:flex-start;padding:17px;gap:13px}
+  .filters{padding:14px 16px 10px}
+  .table-head{display:none}
+  #list,#note{margin:0 17px}
+  .entry{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:12px}
+  .entry>div:first-child{grid-column:1/-1}
+  .mobile-label{display:block;font-size:12px;color:var(--sub)}
+  .source{padding:16px}
+  .source .actions{grid-column:1/-1}
+  .source button,.pager button{padding:8px 11px}
+  #desk{margin-top:24px}
+  #desk h1{font-size:26px}
+  .pager{gap:10px;padding:12px}
+  #range{text-align:center}
+}
+/* 小屏手机保留语言切换宽度，让标签在实在放不下时另起一行。 */
+@media(max-width:365px){
+  .brand strong{font-size:14px}
+  #lang{padding-inline:9px;font-size:13px}
+  button.solid{padding-inline:16px;font-size:15px}
+  .tile{padding:6px}
+  .eq{font-size:12px;padding:4px 7px}
+  .diagram-top{font-size:12px}
+}
+</style>
+</head>
+<body>
+  <!-- 标识、隐私说明和语言切换在两种模式下保持相同位置。 -->
+  <header class="top">
+    <div class="wrap mast">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#133f36"/>
+          <path d="M8 14v15a3 3 0 0 0 3 3h15M14 24V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2Z" stroke="#f6fae5" stroke-width="2.2" fill="none"/>
+          <path d="m18 17 4 4 7-8" stroke="#cbec84" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <strong data-i="brand"></strong><span data-i="section"></span>
+      </div>
+      <div class="top-actions">
+        <span class="privacy" data-i="privacy"></span><button id="lang" type="button"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <!-- 首次载入即展示可核对的模拟结果，用户选择开始后才启用本地文件输入。 -->
+    <section id="intro" class="hero">
+      <div class="copy">
+        <span class="kicker" data-i="demoTag"></span>
+        <h1><span data-i="title1"></span><br><span data-i="title2"></span></h1>
+        <p data-i="lede"></p>
+        <div class="actions">
+          <button id="begin" class="solid" type="button" data-i="begin"></button>
+          <button id="how" class="link" type="button" data-i="how"></button>
+        </div>
+      </div>
+      <!-- 图示中的每一横条表示记录的有无，虚线位置与下面的真实示例运算保持一致。 -->
+      <figure aria-hidden="true" class="diagram">
+        <div class="diagram-top"><span data-i="matched"></span><span class="eq">A = B</span></div>
+        <div id="diagram-lists"></div>
+        <figcaption><span class="dash"></span>IMG_0381.MOV</figcaption>
+      </figure>
+    </section>
+    <!-- 选择新的任一来源时，清除上一次计算的报告，避免沿用错误的历史数据。 -->
+    <section id="desk" hidden>
+      <div class="heading">
+        <div><h1 id="deskTitle" tabindex="-1" data-i="deskTitle"></h1><p class="muted" data-i="deskHint"></p></div>
+        <button class="link" id="example" type="button" data-i="example"></button>
+      </div>
+      <div id="inputs"></div>
+      <div class="actions toolbar">
+        <button id="compare" class="solid" type="button" disabled data-i="compare"></button>
+        <button id="reset" type="button" data-i="reset"></button>
+        <span id="progress" class="muted" role="status"></span>
+      </div>
+      <p class="small" data-i="local"></p>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <!-- 不展开全部十万行。结果表按类别筛选并分页，路径均作为纯文本展示。 -->
+    <section id="report" aria-labelledby="headline" hidden>
+      <div class="notice" id="notice">
+        <div>
+          <p class="kicker" id="tag"></p>
+          <h2 id="headline" tabindex="-1"></h2>
+          <p class="explain" id="explain"></p>
+        </div>
+        <button id="csv" type="button" data-i="export"></button>
+      </div>
+      <div class="filters" id="filters" role="group"></div>
+      <div id="list"></div>
+      <div class="pager" id="pager">
+        <button id="prev" type="button" data-i="prev"></button><span id="range" role="status"></span><button id="next" type="button" data-i="next"></button>
+      </div>
+      <p class="small" id="note"></p>
+    </section>
+    <!-- 提供无历史清单时的可操作路径，明确可验证的边界以及报告中的隐私数据。 -->
+    <details id="help">
+      <summary data-i="help"></summary>
+      <ol><li data-i="tip1"></li><li data-i="tip2"></li><li data-i="tip3"></li></ol>
+      <p data-i="scope"></p>
+      <p data-i="limit"></p>
+    </details>
+    <footer><span data-i="footer"></span><span>PHOTO TRANSFER CHECK / 01</span></footer>
+  </main>
+  <!-- 无脚本时告知需要在支持本地文件操作的浏览器打开。 -->
+  <noscript>请用启用 JavaScript 的桌面浏览器打开。Please enable JavaScript in a desktop browser.</noscript>
+  <script>'use strict';
+// 内嵌原版分片读取线程，使用时才构造临时地址。
+const workerSource = "// Incremental SHA-256 for workers on plain HTTP. Constants and operations\n// follow FIPS 180-4, sections 4.1.2, 4.2.2, 5.3.3 and 6.2.\n(function () {\n  'use strict';\n\n  const K = new Int32Array([\n    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2\n  ]);\n\n  function rotr(x, bits) {\n    return (x >>> bits) | (x << (32 - bits));\n  }\n\n  class Sha256 {\n    constructor() {\n      this.state = new Int32Array([\n        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,\n        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19\n      ]);\n      this.words = new Int32Array(64);\n      this.tail = new Uint8Array(64);\n      this.tailView = new DataView(this.tail.buffer);\n      this.length = 0;\n      this.result = null;\n    }\n\n    update(bytes) {\n      if (this.result !== null) throw new Error('Digest already finalized');\n      if (!ArrayBuffer.isView(bytes) || bytes.BYTES_PER_ELEMENT !== 1) {\n        throw new TypeError('Expected a Uint8Array');\n      }\n      const size = bytes.byteLength;\n      const pending = this.length % 64;\n      if (!Number.isSafeInteger(this.length + size)) throw new RangeError('Input too large');\n      this.length += size;\n\n      // Only copy incomplete blocks. No reference to the incoming slice survives.\n      let offset = 0;\n      if (pending) {\n        offset = Math.min(64 - pending, size);\n        this.tail.set(bytes.subarray(0, offset), pending);\n        if (pending + offset < 64) return this;\n        this.compress(this.tailView, 0);\n      }\n      if (offset + 64 <= size) {\n        const view = new DataView(bytes.buffer, bytes.byteOffset, size);\n        while (offset + 64 <= size) {\n          this.compress(view, offset);\n          offset += 64;\n        }\n      }\n      if (offset < size) this.tail.set(bytes.subarray(offset));\n      return this;\n    }\n\n    compress(view, offset) {\n      const w = this.words;\n      const s = this.state;\n      for (let i = 0; i < 16; i++) w[i] = view.getInt32(offset + i * 4);\n      for (let i = 16; i < 64; i++) {\n        const x = w[i - 15];\n        const y = w[i - 2];\n        const sigma0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);\n        const sigma1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);\n        w[i] = (w[i - 16] + sigma0 + w[i - 7] + sigma1) | 0;\n      }\n\n      let a = s[0], b = s[1], c = s[2], d = s[3];\n      let e = s[4], f = s[5], g = s[6], h = s[7];\n      for (let i = 0; i < 64; i++) {\n        const sum1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);\n        const choose = (e & f) ^ (~e & g);\n        const t1 = (h + sum1 + choose + K[i] + w[i]) | 0;\n        const sum0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);\n        const majority = (a & b) ^ (a & c) ^ (b & c);\n        const t2 = (sum0 + majority) | 0;\n        h = g;\n        g = f;\n        f = e;\n        e = (d + t1) | 0;\n        d = c;\n        c = b;\n        b = a;\n        a = (t1 + t2) | 0;\n      }\n      s[0] += a;\n      s[1] += b;\n      s[2] += c;\n      s[3] += d;\n      s[4] += e;\n      s[5] += f;\n      s[6] += g;\n      s[7] += h;\n    }\n\n    hex() {\n      if (this.result !== null) return this.result;\n      const pending = this.length % 64;\n      this.tail[pending] = 0x80;\n      this.tail.fill(0, pending + 1);\n      if (pending >= 56) {\n        this.compress(this.tailView, 0);\n        this.tail.fill(0);\n      }\n      // 2^29 bytes = 2^32 bits. Keep the total byte count out of bitwise ops.\n      this.tailView.setUint32(56, Math.floor(this.length / 0x20000000));\n      this.tailView.setUint32(60, this.length * 8);\n      this.compress(this.tailView, 0);\n      this.result = Array.from(this.state, word => (word >>> 0).toString(16).padStart(8, '0')).join('');\n      return this.result;\n    }\n  }\n\n  if (typeof module !== 'undefined' && module.exports) {\n    module.exports = Sha256;\n    module.exports.Sha256 = Sha256;\n  } else {\n    self.Sha256 = Sha256;\n  }\n})();\n\n'use strict';\n\n// A packaged worker can also have digest.js prepended to its source.\n\n\nconst CHUNK_SIZE = 2 * 1024 * 1024;\n\n// In browsers unable to read a cloned File, ask the page for a single\n// transferable buffer. Do not request another until this one was consumed.\nlet pending = null;\nfunction requestPart(id, start, end) {\n  return new Promise(resolve => {\n    pending = { id, start, resolve };\n    self.postMessage({ id, start, end, request: true });\n  });\n}\n\nasync function hashFile({ id, file, readFromPage, size: length }) {\n  try {\n    const size = readFromPage ? length : file.size;\n    if (!Number.isSafeInteger(size) || size < 0) throw new Error('Invalid file size');\n    const digest = new self.Sha256();\n    let lastUpdate = performance.now();\n    let bytes = 0;\n    do {\n      const end = Math.min(bytes + CHUNK_SIZE, size);\n      let buffer;\n      if (readFromPage) {\n        buffer = await requestPart(id, bytes, end);\n      } else {\n        const chunk = file.slice(bytes, end);\n        buffer = chunk.arrayBuffer\n          ? await chunk.arrayBuffer()\n          : new FileReaderSync().readAsArrayBuffer(chunk);\n      }\n      if (!buffer || buffer.byteLength !== end - bytes) throw new Error('Incomplete read');\n      digest.update(new Uint8Array(buffer));\n      bytes = end;\n      const now = performance.now();\n      if (bytes < size && now - lastUpdate >= 150) {\n        self.postMessage({ id, bytes });\n        lastUpdate = now;\n      }\n    } while (bytes < size);\n    self.postMessage({ id, hash: digest.hex() });\n  } catch {\n    self.postMessage({ id, error: 'read' });\n  }\n}\n\n// Limit each worker to one active file, even if several jobs arrive together.\nlet queue = Promise.resolve();\nself.onmessage = ({ data }) => {\n  if (data.part) {\n    if (pending && pending.id === data.id && pending.start === data.start) {\n      const { resolve } = pending;\n      pending = null;\n      resolve(data.buffer);\n    }\n    return;\n  }\n  queue = queue.then(() => hashFile(data));\n};\n";
+
+/* All matching is case-sensitive and relative to the selected folder. */
+'use strict';
+const Inventory = (() => {
+  const CAP = 100000;
+  const MAX_MANIFEST = 48 * 1024 * 1024;
+  const format = 'photo-transfer-check/sha256/v1';
+  const order = ['failed', 'missing', 'changed', 'moved', 'extra', 'same'];
+
+  function checked(rows) {
+    if (!Array.isArray(rows) || !rows.length || rows.length > CAP) throw Error('count');
+    const seen = new Set();
+    let bytes = 0;
+    for (const r of rows) {
+      if (!r || typeof r.path !== 'string' || !r.path.length || r.path.length > 8192 ||
+          r.path.includes('\0') || r.path.split('/').some(x => !x || x === '..' || x === '.') ||
+          seen.has(r.path) || !Number.isSafeInteger(r.size) || r.size < 0) throw Error('invalid');
+      seen.add(r.path);
+      bytes += r.size;
+      if (!Number.isSafeInteger(bytes)) throw Error('count');
+    }
+    return rows;
+  }
+  function isName(name) {
+    return typeof name === 'string' && !!name.length && name.length <= 512 &&
+      !name.includes('/') && !name.includes('\0') && name !== '.' && name !== '..';
+  }
+  function directory(files) {
+    if (!files.length || files.length > CAP) throw Error('count');
+    const root = files[0].webkitRelativePath.split('/')[0];
+    if (!isName(root)) throw Error('invalid');
+    const rows = Array.from(files, file => {
+      if (!file.webkitRelativePath.startsWith(root + '/')) throw Error('invalid');
+      return { path: file.webkitRelativePath.slice(root.length + 1), size: file.size, file };
+    });
+    return { name: root, rows: checked(rows) };
+  }
+  function snapshot(list) {
+    if (!isName(list.name)) throw Error('invalid');
+    if (list.rows.some(r => !validHash(r.hash))) throw Error('failed');
+    const data = JSON.stringify({format, name:list.name, files:checked(list.rows).map(
+      ({path,size,hash}) => ({path,size,hash}))});
+    if (new Blob([data]).size > MAX_MANIFEST) throw Error('count');
+    return data;
+  }
+  const validHash = hash => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash);
+  function parse(text) {
+    if (typeof text !== 'string' || new Blob([text]).size > MAX_MANIFEST) throw Error('invalid');
+    let data;
+    try { data = JSON.parse(text); } catch { throw Error('invalid'); }
+    if (!data || data.format !== format || !isName(data.name)) throw Error('invalid');
+    const rows = checked(data.files).map(({path,size,hash}) => {
+      if (!validHash(hash)) throw Error('invalid');
+      return {path,size,hash};
+    });
+    return {name:data.name, rows, imported:true};
+  }
+  function key(row) { return row.size + ':' + row.hash; }
+  function uniqueByDigest(rows) {
+    const index = new Map();
+    for (const r of rows) {
+      if (!r.size || !validHash(r.hash)) continue;
+      index.set(key(r), index.has(key(r)) ? null : r);
+    }
+    return index;
+  }
+  // A sidecar is flagged only when its sibling actually occurs in the source.
+  function family(path) {
+    const match = /^(.*)\.(arw|dng|nef|raf|cr[23]|orf|rw2|heic|heif|jpe?g|png|tiff?|xmp|aae|mov|mp4)$/i.exec(path);
+    return match ? [match[1], match[2].toLowerCase()] : null;
+  }
+  function compare(source, copy) {
+    const target = new Map(checked(copy).map(r=>[r.path,r]));
+    const unmatched = [], results = [], counts = Object.fromEntries(order.map(k=>[k,0]));
+    const families = new Map();
+    const add = (status,a,b) => {
+      const path = (a || b).path;
+      results.push({status,path,a,b});
+      counts[status]++;
+    };
+    let unreadable = false;
+    for (const a of checked(source)) {
+      const pair = family(a.path);
+      if (pair) {
+        const [base,ext] = pair;
+        if (!families.has(base)) families.set(base,new Set());
+        families.get(base).add(ext);
+      }
+      const b = target.get(a.path);
+      if (b) target.delete(a.path);
+      if (!validHash(a.hash) || (b && !validHash(b.hash))) {
+        unreadable = true;
+        add('failed',a,b);
+      } else if (b) {
+        add(a.hash === b.hash && a.size === b.size ? 'same' : 'changed',a,b);
+      } else unmatched.push(a);
+    }
+    // A missing digest or duplicate content can make a suggested move ambiguous.
+    const left = uniqueByDigest(source), right = uniqueByDigest(copy);
+    unreadable ||= copy.some(r=>!validHash(r.hash));
+    for (const a of unmatched) {
+      const b = right.get(key(a));
+      if (!unreadable && left.get(key(a)) === a && b && target.has(b.path)) {
+        target.delete(b.path);
+        add('moved',a,b);
+      } else add('missing',a,null);
+    }
+    for (const b of target.values()) add(validHash(b.hash)?'extra':'failed',null,b);
+    for (const r of results) {
+      const p = r.a && family(r.path);
+      if (p && r.status !== 'same') {
+        const other = [...families.get(p[0])].filter(ext=>ext!==p[1]).sort();
+        if (other.length) r.siblings = other.join(', ');
+      }
+    }
+    results.sort((x,y)=>order.indexOf(x.status)-order.indexOf(y.status) ||
+      (x.path<y.path ? -1 : x.path>y.path ? 1 : 0));
+    return {results,counts};
+  }
+  // Keep one row per source path. Shared digests must never expand into a
+  // cross product, and one backup path is not evidence of two copies.
+  const locationOrder = ['absent','unknown','fewer','empty','found'];
+  function locate(source, copy) {
+    const originals = checked(source), backups = checked(copy);
+    const group = new Map(), paths = new Map(), counts = new Map();
+    let unreadable = 0;
+    for (const b of backups) {
+      if (!validHash(b.hash)) { unreadable++; continue; }
+      if (!b.size) continue;
+      paths.set(b.path,b);
+      const k = key(b);
+      const found = group.get(k);
+      if (found) {
+        found.total++;
+        if (b.path < found.first.path) found.first = b;
+      } else group.set(k,{total:1,first:b});
+    }
+    for (const a of originals) {
+      if (!a.size || !validHash(a.hash)) continue;
+      counts.set(key(a),(counts.get(key(a)) || 0) + 1);
+    }
+    const totals = Object.fromEntries(locationOrder.map(k=>[k,0]));
+    const results = originals.map(a=>{
+      let status, b=null, sourceCount=null, copyCount=null;
+      if (!validHash(a.hash)) status='unknown';
+      else if (!a.size) status='empty';
+      else {
+        const k = key(a), match = group.get(k), exact = paths.get(a.path);
+        sourceCount=counts.get(k);
+        copyCount=match?.total || 0;
+        if (match) b=exact && key(exact)===k ? exact : match.first;
+        if (copyCount>=sourceCount) status='found';
+        else if (unreadable) status='unknown';
+        else status=copyCount?'fewer':'absent';
+      }
+      totals[status]++;
+      return {status,path:a.path,a,b,sourceCount,copyCount};
+    });
+    results.sort((x,y)=>locationOrder.indexOf(x.status)-locationOrder.indexOf(y.status) ||
+      (x.path<y.path ? -1 : x.path>y.path ? 1 : 0));
+    return {results,counts:totals,unreadable};
+  }
+  function csv(rows, basis = null, anywhere = false) {
+    function cell(s) {
+      let value = String(s??'');
+      if (/^(?:[\s\uFEFF]*[=+@\-＝＋－＠]|[\t\r\n])/.test(value)) value = "'" + value;
+      return '"' + value.replaceAll('"','""') + '"';
+    }
+    const table = [['status','source','copy','source_bytes','copy_bytes',
+      'source_sha256','copy_sha256','source_sibling_extensions']];
+    if (anywhere) table[0] = ['status','source','copy_example','source_bytes','source_sha256','observed_source_paths','observed_copy_paths'];
+    if (basis) table[0].push('source_basis','copy_basis');
+    for (const {status,a,b,siblings,sourceCount,copyCount} of rows) {
+      const values = anywhere ? [status,a.path,b?.path,a.size,a.hash,sourceCount,copyCount] :
+        [status,a?.path,b?.path,a?.size,b?.size,a?.hash,b?.hash,siblings];
+      if (basis) values.push(...basis);
+      table.push(values);
+    }
+    return '\uFEFF' + table.map(row=>row.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+  return {directory, compare, locate, csv, snapshot, parse, order, locationOrder, MAX_MANIFEST};
+})();
+if (typeof module !== 'undefined') module.exports = Inventory;
+
+'use strict';
+
+// 把原有的双目录核对扩展为「历史基准 + 两份现状」。输入必须先经过旧版清单解析器或完整扫描。
+const BaselineAudit = (() => {
+  // 缺失风险排在前面。空文件单列，不能用空摘要判断照片本身是否曾经存在。
+  const order = ['neither', 'onlyA', 'onlyB', 'fewer', 'empty', 'relocated', 'same'];
+
+  // 路径只用于解释位置。实际内容按字节数和标准摘要一起匹配，不根据扩展名配对。
+  function identity(row) {
+    // 没有完整读完的数据必须阻止整轮分析，以免把读取失败误算成缺失。
+    if (!Number.isSafeInteger(row.size) || row.size < 0 || typeof row.hash !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(row.hash)) {
+      throw new Error('incomplete');
+    }
+    return row.size + ':' + row.hash;
+  }
+
+  // 单次遍历构造路径和内容索引，重复副本只累计次数和一个代表路径，不展开两两组合。
+  function index(rows) {
+    // 复用应用原有十万条上限，拒绝空输入或超限的快照。
+    if (!Array.isArray(rows) || !rows.length || rows.length > 100000) {
+      throw new Error('count');
+    }
+    const paths = new Map();
+    const hashes = new Map();
+    // 逐行建立两类索引。重复文件在内容索引里只占一个键。
+    for (const row of rows) {
+      // 防止重复路径掩盖读取错误。文件名按原字符和大小写处理。
+      if (!row || !row.path || typeof row.path !== 'string' || paths.has(row.path)) {
+        throw new Error('duplicate');
+      }
+      const key = identity(row);
+      paths.set(row.path, key);
+      // 空文件没有可据以定位的有效内容，不能把一个空文件匹配到所有空路径。
+      if (!row.size) continue;
+      const info = hashes.get(key);
+      // 已出现的内容只更新数量与代表路径，新内容建立独立记录。
+      if (info) {
+        // 固定选择字典序第一条路径，避免浏览器返回顺序影响报告。
+        info.count++;
+        // 路径采用 JavaScript 的固定字符串顺序，不依赖当前语言。
+        if (row.path < info.first) info.first = row.path;
+      } else {
+        // 每种内容只需维护计数和一个可供人工复核的候选位置。
+        hashes.set(key, { count: 1, first: row.path });
+      }
+    }
+    return { paths, hashes };
+  }
+
+  // 记录指定内容是否存在、在哪个位置，以及完整目录中的出现次数。
+  function placement(idx, ref, key) {
+    const exact = idx.paths.get(ref.path) === key;
+    // 空文件只核对原路径，不宣称能跨目录识别它。
+    const actual = ref.size ? idx.hashes.get(key) : undefined;
+    return {
+      count: ref.size ? (actual?.count || 0) : Number(exact),
+      path: exact ? ref.path : (actual?.first || ''),
+      exact, replaced: !exact && idx.paths.has(ref.path)
+    };
+  }
+
+  // 使用互斥分类给每条历史路径一个结论。若副本数量变少，避免猜出具体消失的那一条。
+  function classify(ref, expected, a, b) {
+    // 空内容独立提示人工查看。
+    if (!ref.size) return 'empty';
+    // 先判断是否至少还有一份记录保留了原字节。
+    if (!a.count && !b.count) return 'neither';
+    // 已排除两份都没有，因此此处可以确定仅在 A 中找得到。
+    if (!b.count) return 'onlyA';
+    // B 有匹配、A 没有时，提示用户保留 B。
+    if (!a.count) return 'onlyB';
+    // 两边都能匹配时才区分重复条目减少和纯路径变化。
+    if (a.count < expected || b.count < expected) return 'fewer';
+    // 数量足够时再区分改名移动和原位置保留两种情况。
+    if (!a.exact || !b.exact) return 'relocated';
+    return 'same';
+  }
+
+  // 只从基准向后追查历史记录。备份中新增加的照片不会抵消缺项，也不会被判为错误。
+  function compare(base, left, right) {
+    const history = index(base);
+    const a = index(left);
+    const b = index(right);
+    const buckets = Object.fromEntries(order.map(id => [id, []]));
+    const lostKeys = new Set();
+    // 以历史为准遍历，不能让两个副本新增的相同路径抵消旧内容的丢失。
+    for (const ref of base) {
+      // 逐条检查同内容的现存位置和总数，输出行数严格等于基准路径数量。
+      const key = identity(ref);
+      const expected = history.hashes.get(key)?.count || 1;
+      const first = placement(a, ref, key);
+      const second = placement(b, ref, key);
+      const status = classify(ref, expected, first, second);
+      // 同一内容曾有多条历史路径，计数时同时展示去重后的缺失内容数。
+      if (status === 'neither') lostKeys.add(key);
+      buckets[status].push({ path: ref.path, bytes: ref.size, status, expected, a: first, b: second });
+    }
+    // 检查两份现状是否完全相同；它们仍然可能同时缺少历史文件。
+    let equal = a.paths.size === b.paths.size;
+    // 条目数一致仍需逐个比较路径与内容标记。
+    if (equal) {
+      // 只要一条路径或字节指纹不同，就不再宣称两个输入完全相同。
+      for (const [name, key] of a.paths) {
+        // 找到一个差异即可结束一致性检查。
+        if (b.paths.get(name) !== key) {
+          equal = false;
+          break;
+        }
+      }
+    }
+    // 分别统计每种状态，明确「路径数」和「不同内容数」的区别。
+    const counts = Object.fromEntries(order.map(id => [id, buckets[id].length]));
+    const rows = order.flatMap(id => buckets[id]);
+    return { equal, counts, rows, lostContents: lostKeys.size };
+  }
+
+  // 提供固定的可复现样本。摘要对应五段简单文本，不包含真实照片、个人目录或可播放的影片。
+  function demo() {
+    // 历史清单有五个文件，两个现状都跳过了大小为四字节的 MOV 文件。
+    const records = [
+      ['IMG_0381.HEIC', 8, 'a52a165a297d54aa3a93149f7ba66f00b6a200b599da12ca9b8cfc8a8954bdbf'],
+      ['IMG_0381.MOV', 4, '67905ad3cc2dd52b1f5f6a6d2814de0396618b29b4238b9af5207aeb69936e6d'],
+      ['IMG_0420.JPG', 8, '9f7b12aebcf0a3b504fc2912261643af1e3238760b98c1c6018ac45b791284ab'],
+      ['IMG_0420.XMP', 4, '165940940a02a187e4463ff467090930038c5af8fc26107bf301e714f599a1da'],
+      ['IMG_0478.JPG', 6, '0829103205fbe7963996bfacbaeaab326bb8eded5bd97e9b677f7c05fbe44b5b']
+    ];
+    const rows = records.map(([name, size, hash]) => ({ path: 'DCIM/' + name, size, hash }));
+    const now = rows.filter((_, i) => i !== 1);
+    return [rows, now, now.map(item => ({ ...item }))];
+  }
+
+  // 报告默认不导出摘要。CSV 中的文件路径需要防止表格软件将它们当成公式。
+  function csv(report) {
+    // 对可能触发表格公式的路径加文本前缀，同时转义双引号和跨行内容。
+    function cell(value) {
+      const text = String(value);
+      const prefix = /^(?:[\s\uFEFF]*[=+@\-＝＋－＠]|[\t\r\n])/.test(text) ? "'" : '';
+      return '"' + prefix + text.replaceAll('"', '""') + '"';
+    }
+    const lines = ['status,baseline_path,bytes,baseline_count,a_count,b_count,a_example,b_example,a_path_changed_content,b_path_changed_content'];
+    let bytes = 3 + lines[0].length + 2;
+    const encoder = new TextEncoder();
+    // 逐行计算编码后大小，避免一次拼接超过本地清单大小限制。
+    for (const row of report.rows) {
+      // 两边都在同一路径且同内容的记录无需进入问题清单。
+      if (row.status === 'same') continue;
+      const line = [row.status, row.path, row.bytes, row.expected, row.a.count, row.b.count,
+        row.a.path, row.b.path, row.a.replaced, row.b.replaced].map(cell).join(',');
+      bytes += encoder.encode(line).length + 2;
+      // 超过 48 MiB 就停止导出，不生成漏行的文件。
+      if (bytes > 48 * 1024 * 1024) throw new Error('tooLarge');
+      lines.push(line);
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  // 同一套运算供页面和本机回归测试使用。
+  return { compare, demo, order, csv };
+})();
+
+// 使用标准 CommonJS 环境时仅导出函数，不在 Node 中启动浏览器界面。
+if (typeof module !== 'undefined') module.exports = BaselineAudit;
+
+'use strict';
+
+// 文案放在本机包中。语言切换只替换界面，保留有效清单和已完成的检查。
+const words = {
+  // 标题和示例只陈述这组模拟输入的实际结果，不推断用户数据。
+  brand:['相册迁移核对','Photo Transfer Check'], section:['备份复核','Backup review'],
+  privacy:['本机读取 · 不上传','Local only · No uploads'],
+  demoTag:['虚构示例 · 5 个文件','Example · 5 simulated files'],
+  title1:['两份备份都一样，','Both backups match.'],
+  title2:['怎么还少了一段视频？','Where’s the video?'],
+  lede:['旧清单里有 5 个文件，硬盘 A 和 B 各有 4 个。两块盘对比不出差别，拿出旧清单才能看见漏了什么。','The old list had five files. Each drive has the same four. Compare both with the earlier list to see what went missing.'],
+  begin:['核对我的备份','Check my backups'],how:['没有旧清单？','No earlier list?'],
+  matched:['两个副本都漏了同一行','Both skip the same row'],
+  old:['旧清单','Earlier'],a:['备份 A','Copy A'],b:['备份 B','Copy B'],
+  // 输入选项可用旧格式 JSON 或真实目录，三项均完成才能出报告。
+  deskTitle:['核对我的备份','Check my backups'],
+  deskHint:['先放入旧清单或可信原件，再选择两份备份。每一行任选一种方式。','Start with an earlier list or trusted originals. Then add each backup using one of the two input methods.'],
+  example:['清空并看示例','Clear & see example'],reset:['清空本次','Clear all'],stop:['取消读取','Cancel read'],
+  history:['历史基准','Reference'],pick:['选文件夹','Choose folder'],import:['导入清单','Import list'],save:['另存清单','Save list'],
+  needBase:['保留完整原件的文件夹，或迁移前导出的 JSON。','A complete originals folder or a JSON list saved before the move.'],
+  needCopy:['选这块盘上的对应文件夹，或导入它的近期清单。','The matching folder on this drive, or a recent list from it.'],
+  compare:['开始核对','Compare'],fromList:['已导入','Imported'],fromFolder:['已读取','Scanned'],fileCount:[' 个文件',' files'],
+  done:['已选 {n}/3 项','{n}/3 ready'],scanning:['正在读取第 {i}/{n} 个文件','Reading file {i} of {n}'],reading:['正在核对清单格式…','Checking list format…'],
+  oneFile:[' 个文件',' file'],onePath:['1 条历史路径','1 reference path'],
+  local:['只在本机读取，不改动原文件。浏览器可能把选择文件夹称为“上传”，本页不会发送文件。清单含文件名和内容指纹，请妥善保管。','Your browser may label folder selection “Upload”. This page reads locally and leaves files untouched. Keep exported names and content fingerprints private.'],
+  // 结果按每条历史路径分组，另算缺少的不同文件内容数。
+  demo:['示例结果','Example result'],live:['本次复核','Your result'],total:['{n} 条历史路径','{n} reference paths'],
+  neither:['两边都没找到','Missing from both'],onlyA:['只在 A 找到','Only in A'],onlyB:['只在 B 找到','Only in B'],
+  fewer:['副本数减少','Fewer copies'],empty:['原件为空','Empty original'],relocated:['位置不同','Other location'],same:['原位匹配','In place'],
+  all:['全部','All'],check:['待核对','Review'],filters:['按核对结果筛选','Filter findings'],
+  headlineDemo:['两份备份都没找到这段视频','Neither copy has this video'],
+  lost:['有 {n} 种原始内容在两边都没找到','{n} distinct items missing from both'],
+  lostOne:['有 1 种原始内容在两边都没找到','1 distinct item missing from both'],
+  reviewOne:['有 1 条历史路径需要复核','Review 1 reference path'],
+  review:['有 {n} 条历史路径需要复核','Review {n} reference paths'],
+  clean:['历史文件在两边原位匹配','Every reference file matched in both'],
+  equal:['A 和 B 的路径与内容记录完全相同。请确认它们确实来自两个独立来源。','A and B have identical paths and content records. Check that they came from independent sources.'],
+  decide:['先保留原件，按下方路径回查。','Keep your originals and check the paths below.'],
+  demoAdvice:['同名的 HEIC 照片还在，配套的 MOV 却没有匹配。回原相册找视频，先别清空原件。','The HEIC photo remains, but its MOV companion has no match. Check the original album before clearing anything.'],
+  differs:['这里只追查历史内容，新增文件不抵消缺项。','This traces the reference set only. New files cannot cancel out a missing item.'],
+  location:['历史路径','Reference path'],missing:['未匹配','No match'],inPlace:['原位置','In place'],moved:['可在这里核实','Check here'],
+  count:['同内容 × {n}','Same content × {n}'],replaced:['原路径现有其他内容','Original path has different content'],
+  emptyYes:['原路径仍是空文件','Empty at original path'],emptyNo:['原位置未匹配空文件','No empty file at that path'],
+  export:['导出差异 CSV','Export issues CSV'],prev:['上一页','Previous'],next:['下一页','Next'],
+  note:['每行是一条历史路径。同内容的副本减少时可能涉及多行。导出包含全部非原位匹配项及路径，不受筛选影响。','One row per reference path. A reduced duplicate count can affect several rows. Export includes paths for all findings, regardless of filters.'],
+  sampleNote:['模拟记录仅用于演示。点击“核对我的备份”即可换成自己的文件。','These are simulated records. Select “Check my backups” to use your own files.'],
+  // 解释时间点、离线输入、核对边界和不应据此执行的操作。
+  help:['没有旧清单，怎么开始？','How do I start without an earlier list?'],
+  tip1:['还有完整原件时，点“核对我的备份”，第一行选原件文件夹，读完后点“另存清单”。把 JSON 存在被检查的文件夹之外。','Still have the originals? Choose their folder in the first row. When reading finishes, save the list outside any folder you will check.'],
+  tip2:['逐个选择 A 和 B 的对应文件夹，尽量选同一层级。硬盘不能同时接入时，可各自另存清单，再一起导入。','Choose the same folder level on drives A and B. If only one fits at a time, save a list from each and import them later.'],
+  tip3:['原件和旧清单都没有时，无法追溯两份备份共同缺少的旧文件。现在保存一份可信清单，供下次复核。','Without a trusted earlier list or originals, earlier losses shared by both backups cannot be reconstructed. Save a trusted list today for next time.'],
+  scope:['匹配依据是字节数和 SHA-256。只检查浏览器交给本页的文件。空文件只核对原路径，重名或改名时按内容找位置。输出不能证明照片可打开、介质可靠或备份可以恢复。','Matches use byte size and SHA-256 on the files the browser supplies. Empty files only match their original path. A match does not check media playback, disk health or recovery.'],
+  limit:['每项 1 至 100,000 个文件。仅导入相册迁移核对生成的 v1 清单，每份最多 48 MiB。清单反映保存时的状态，目录改变后请重扫。','Each input accepts 1–100,000 files. Import only Photo Transfer Check v1 lists up to 48 MiB. Lists are snapshots. Rescan after changes.'],
+  footer:['只读核对 · 不移动、不删除文件','Read-only · No moving or deleting files'],
+  // 所有失败都说明具体可恢复方式，不回显系统路径、原始错误或导入文件的正文。
+  invalid:['清单无效。请选择本工具导出的完整 v1 JSON，检查路径是否重复或字段受损。','Choose a complete v1 list exported by this tool. Check for duplicate paths or damaged fields.'],
+  countError:['每项须有 1 至 100,000 个文件。请检查文件夹是否为空，或分批选择相同层级的子目录。','Select 1–100,000 files. Check for an empty folder or compare smaller matching subfolders.'],
+  tooLarge:['文件超过 48 MiB，未生成部分结果。请按子目录分批核对。','Over 48 MiB. No partial result was saved. Compare smaller matching folders.'],
+  failed:['未能完整读取，已停止本次检查。请确认有权访问、文件未变化，或改用新的清单。','Read stopped. Check permissions and file changes, or use a fresh list.'],
+  noFolder:['此浏览器无法选择整份文件夹，请改用桌面 Chrome 或 Edge，或导入清单。','Use desktop Chrome or Edge for folders, or import a list.']
+};
+
+'use strict';
+
+// 只处理用户用本页文件选择器提供的对象。文件内容逐块读取，计算结束后仅保留相对路径和指纹。
+const LocalSources = (() => {
+  // 在每次异步读取完成时检查取消信号，旧任务不可覆盖新选择。
+  function active(signal) {
+    // 取消是用户主动操作，界面不应把它作为文件损坏上报。
+    if (signal.aborted) throw new Error('cancelled');
+  }
+
+  // 以严格 UTF-8 解码清单。拒绝过大或损坏的输入，避免错误替换符改变原始路径。
+  async function manifest(file, signal) {
+    // 先看文件长度，再分配读取清单所需的内存。
+    if (file.size > Inventory.MAX_MANIFEST) throw new Error('tooLarge');
+    active(signal);
+    const data = await file.arrayBuffer();
+    active(signal);
+    // 部分读取不能进入清单解析。
+    if (data.byteLength !== file.size) throw new Error('failed');
+    let text;
+    // JSON 可携带 UTF-8 文件头，但不允许无效字节序列。
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(data);
+    } catch {
+      // 不向页面泄漏浏览器抛出的错误正文。
+      throw new Error('invalid');
+    }
+    return Inventory.parse(text);
+  }
+
+  // 复用原有 2 MiB 工作线程协议。同一时刻只存在一个活跃文件和一块待发送的文件内容。
+  function folder(files, onProgress, signal) {
+    // 先沿用原有目录校验，包括路径唯一性、文件数量和累计字节限制。
+    active(signal);
+    const selection = Inventory.directory(files);
+    const rows = selection.rows;
+    const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+    let worker;
+    // 工作线程初始化失败也要释放临时地址。
+    try {
+      worker = new Worker(url);
+    } finally {
+      // 浏览器构造线程时已取得脚本引用，无需常驻临时地址。
+      URL.revokeObjectURL(url);
+    }
+    // 整个文件夹只创建一次线程。任何文件读取失败均不返回部分目录。
+    return new Promise((resolve, reject) => {
+      let i = 0;
+      let ended = false;
+      // 正常结束、错误和主动取消共用清理逻辑，保证只结算一次。
+      function finish(reason) {
+        // 忽略取消后到达的历史文件片段和重复错误。
+        if (ended) return;
+        ended = true;
+        worker.terminate();
+        signal.removeEventListener('abort', cancel);
+        // 只有完成所有行时才交还目录，且行里已经没有原始 File 对象。
+        if (reason) reject(new Error(reason));
+        else resolve(selection);
+      }
+
+      // 取消后立即中止线程，不再等待下一个文件边界。
+      function cancel() {
+        finish('cancelled');
+      }
+
+      // 只在收到当前文件的完整指纹后进入下一条。
+      function advance() {
+        // 每个文件的原始顺序只在本轮有效，序号同时用于过滤迟到的消息。
+        if (i === rows.length) return finish();
+        onProgress(i + 1, rows.length);
+        worker.postMessage({ id: i, readFromPage: true, size: rows[i].size });
+      }
+
+      // 处理请求的字节范围，避免跨线程传递整个目录或长时间保留文件引用。
+      async function consume({ data }) {
+        // 迟到或其他轮次的消息不得改变当前清单。
+        if (ended || data.id !== i) return;
+        // 线程内部发现的读取问题与浏览器本身的 IO 错误同等处理。
+        if (data.error) return finish('failed');
+        // 读取指定区间并将缓冲区所有权移交线程，保持内存占用稳定。
+        if (data.request) {
+          const { start, end } = data;
+          const row = rows[i];
+          // 检查边界、最大块大小及空文件请求。
+          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 ||
+              end < start || end > row.size || end - start > 2 * 1024 * 1024) {
+            return finish('failed');
+          }
+          const buffer = await row.file.slice(start, end).arrayBuffer();
+          // 异步读取期间可能已经按下取消。
+          if (ended) return;
+          // 文件在读取中途改变或只返回部分内容时直接停止。
+          if (buffer.byteLength !== end - start) return finish('failed');
+          worker.postMessage({ id: i, start, part: true, buffer }, [buffer]);
+          return;
+        }
+        // 收到整份文件的指纹后丢弃原始文件句柄。中间进度消息不会推进文件序号。
+        if (typeof data.hash === 'string') {
+          // 指纹必须是原有 SHA-256 协议下的完整十六进制文本。
+          if (!/^[a-f0-9]{64}$/.test(data.hash)) return finish('failed');
+          const { path, size } = rows[i];
+          rows[i] = { path, size, hash: data.hash };
+          i++;
+          advance();
+        }
+      }
+
+      // 所有监听在发出首次读取之前注册，错误通过同一出口汇报。
+      signal.addEventListener('abort', cancel, { once: true });
+      worker.onerror = worker.onmessageerror = () => finish('failed');
+      worker.onmessage = event => consume(event).catch(() => finish('failed'));
+      // 发送首条线程消息失败时同样释放资源。
+      try {
+        advance();
+      } catch {
+        // 线程不可用时，用户仍可改用已保存的清单。
+        finish('failed');
+      }
+    });
+  }
+
+  // 通过浏览器自身的下载选项保存文件，不覆盖、移动或删除任何输入。
+  function download(filename, data, mime) {
+    const address = URL.createObjectURL(new Blob([data], { type: mime }));
+    const link = document.createElement('a');
+    link.href = address;
+    link.download = filename;
+    // 临时挂载以兼容本地文件模式下的桌面浏览器。
+    document.body.append(link);
+    try {
+      link.click();
+    } finally {
+      // 浏览器取得下载数据后延迟 30 秒释放临时地址，避免打断保存对话框。
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(address), 30000);
+    }
+  }
+
+  // 所有文件相关能力仅暴露给当前页面，不依赖服务器。
+  return { folder, manifest, download };
+})();
+
+'use strict';
+
+// UI 状态只留在当前标签页内存。首次展示模拟数据，不自动要求用户打开文件。
+(() => {
+  const el = id => document.getElementById(id);
+  const labels = ['history', 'a', 'b'];
+  const pageSize = 20;
+  const sources = [null, null, null];
+  let english = location.hash === '#en' || (location.hash !== '#zh' && !navigator.language.toLowerCase().startsWith('zh'));
+  let sample = true;
+  let task = null;
+  let report = BaselineAudit.compare(...BaselineAudit.demo());
+  let entries = [];
+  let filter = 'check';
+  let page = 0;
+  let message = '';
+
+  // 翻译使用固定键，参数只替换文本中的占位符，不将用户文件名插入 HTML。
+  function tr(key, values = {}) {
+    return words[key][Number(english)].replace(/\{(\w+)\}/g, (_, k) => String(values[k]));
+  }
+
+  // 统一用 textContent 写入文本，隔离可能带有尖括号、引号或特定方向的文件名。
+  function make(tag, className, value = '') {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = value;
+    return node;
+  }
+
+  // 提供真正的可聚焦按钮，每个动作由用户单独触发。
+  function control(key, fn, className = '') {
+    const node = make('button', className, tr(key));
+    node.type = 'button';
+    node.addEventListener('click', fn);
+    return node;
+  }
+
+  // 只传达可恢复的错误类型。取消时不会展示旧报错。
+  function problem(key = '') {
+    message = key;
+    el('error').hidden = !key;
+    // 非预期内部错误统一提醒重读，不展示原始异常文本。
+    if (key) {
+      const code = key === 'count' ? 'countError' : key;
+      el('error').textContent = tr(['countError', 'tooLarge', 'invalid', 'noFolder'].includes(code) ? code : 'failed');
+    } else {
+      // 清空提示文字，避免读屏软件仍读出上一项问题。
+      el('error').textContent = '';
+    }
+  }
+
+  // 当任一来源发生变化时，必须释放上一轮匹配的路径与报告。
+  function invalidate() {
+    report = null;
+    entries = [];
+    page = 0;
+    filter = 'check';
+    el('report').hidden = true;
+    el('list').replaceChildren();
+    el('filters').replaceChildren();
+    el('note').textContent = '';
+    el('headline').textContent = '';
+    el('explain').textContent = '';
+    el('tag').textContent = '';
+    problem();
+  }
+
+  // 实时反映“未就绪、读取中、已完成”状态。取消只撤销正在读取的输入。
+  function renderProgress() {
+    const n = sources.filter(Boolean).length;
+    el('compare').disabled = Boolean(task) || n !== 3;
+    el('example').disabled = Boolean(task);
+    el('reset').textContent = tr(task ? 'stop' : 'reset');
+    // 读取中避免交叉覆盖，保留显式取消动作。
+    if (task) {
+      el('progress').textContent = task.kind === 'json' ? tr('reading') : tr('scanning', task);
+    } else {
+      // 只有三个来源全部就绪时才激活核对按钮。
+      el('progress').textContent = tr('done', { n });
+    }
+  }
+
+  // 重新选择来源之前即撤回旧报告。失败时不回落旧数据，防止误以为新数据已通过。
+  async function readSource(i, kind, files) {
+    // 用户在系统对话框选择取消时维持已选的结果。
+    if (task || sample || !files.length) return;
+    invalidate();
+    sources[i] = null;
+    const pending = { kind, abort: new AbortController(), i: 1, n: files.length };
+    task = pending;
+    renderInputs();
+    // 分别检查 JSON 或真实目录，两类输入均产出相同的数据结构。
+    try {
+      const signal = pending.abort.signal;
+      let source;
+      // 只允许整份本工具的清单，或完整读取所有目录项。
+      if (kind === 'json') {
+        source = await LocalSources.manifest(files[0], signal);
+      } else {
+        // 大文件夹不必每次更新 DOM，首尾和每 25 项同步一次即可。
+        source = await LocalSources.folder(files, (count, total) => {
+          // 只更新当前任务的进度。
+          if (pending === task && (count === 1 || count === total || count % 25 === 0)) {
+            pending.i = count;
+            renderProgress();
+          }
+        }, signal);
+      }
+      // 异步读取完成后再次确认这项工作没有被取消或替换。
+      if (pending === task) sources[i] = source;
+    } catch (error) {
+      // 用户取消不应变成红色报错，其他失败保留空槽位供重选。
+      if (pending === task && error.message !== 'cancelled') problem(error.message);
+    } finally {
+      // 迟到的回调不能解除另一轮读取设置的按钮锁。
+      if (pending === task) {
+        task = null;
+        renderInputs();
+      }
+    }
+  }
+
+  // 每行独立处理本机文件和文件夹。使用动态输入，重复选择同一路径也会重新读取。
+  function picker(i, kind) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.hidden = true;
+    input.id = kind + i;
+    // 浏览器不支持目录选取时仍可导入已生成的清单。
+    if (kind === 'dir') {
+      input.setAttribute('webkitdirectory', '');
+      input.multiple = true;
+    } else {
+      // 文件扩展名仅作筛选，实际仍由解析器逐项校验。
+      input.accept = '.json,application/json';
+    }
+    input.addEventListener('change', () => readSource(i, kind, input.files));
+    const choose = control(kind === 'dir' ? 'pick' : 'import', () => {
+      // 未实现目录 API 的浏览器不能把单个文件当成整个目录。
+      if (kind === 'dir' && !('webkitdirectory' in input)) return problem('noFolder');
+      input.click();
+    });
+    choose.disabled = Boolean(task);
+    choose.setAttribute('aria-label', tr(labels[i]) + ' / ' + choose.textContent);
+    return [input, choose];
+  }
+
+  // 导出与原版互通的 v1 文件，名称刻意不包含用户的文件夹名。
+  function save(i) {
+    // 切换来源或开始另一任务后不再接受旧按钮事件。
+    if (!sources[i] || sample || task) return;
+    problem();
+    try {
+      const data = Inventory.snapshot(sources[i]);
+      LocalSources.download(['photo-reference.json', 'photo-a.json', 'photo-b.json'][i], data, 'application/json');
+    } catch (error) {
+      // 快照导出依照旧版的 48 MiB 上限，太大时不分割或截断。
+      problem(error.message === 'count' ? 'tooLarge' : error.message);
+    }
+  }
+
+  // 按基准、A、B 顺序渲染选择区。每一行包含来源、类型、文件数和独立保存动作。
+  function renderInputs() {
+    el('inputs').replaceChildren();
+    for (const [i, key] of labels.entries()) {
+      // 当前行没有读取前展示就地引导，读取后只显示经过校验的名称和条数。
+      const data = sources[i];
+      const row = make('section', 'source');
+      const box = make('div', '');
+      const text = data ? tr(data.imported ? 'fromList' : 'fromFolder') + ' · ' + data.name + ' · ' + data.rows.length + tr(data.rows.length === 1 ? 'oneFile' : 'fileCount')
+        : tr(i ? 'needCopy' : 'needBase');
+      box.append(make('h3', '', tr(key)), make('p', '', text));
+      const actions = make('div', 'actions');
+      actions.append(...picker(i, 'dir'), ...picker(i, 'json'));
+      // 用户可单独生成任一来源的快照，用于换盘后继续复核。
+      if (data) {
+        const saveButton = control('save', () => save(i), 'link');
+        saveButton.id = 'save' + i;
+        saveButton.disabled = Boolean(task);
+        saveButton.setAttribute('aria-label', tr(key) + ' / ' + tr('save'));
+        actions.append(saveButton);
+      }
+      row.append(make('div', 'letter', ['01', 'A', 'B'][i]), box, actions);
+      el('inputs').append(row);
+    }
+    renderProgress();
+  }
+
+  // 示例图直接读取模拟记录的路径，在两个输入缺失的格子处标虚线。
+  function diagram() {
+    const data = BaselineAudit.demo();
+    el('diagram-lists').replaceChildren();
+    for (const [i, key] of ['old', 'a', 'b'].entries()) {
+      // 图中不使用真实文件，路径标签也始终为示例里的固定名称。
+      const tile = make('div', 'tile');
+      const header = make('div', 'tile-head');
+      header.append(make('span', '', tr(key)), make('b', '', data[i].length));
+      tile.append(header);
+      for (const row of data[0]) {
+        // 与旧清单相同的行在同一位置对齐，方便看出两处同时缺失。
+        const exists = data[i].some(item => item.path === row.path);
+        tile.append(make('span', exists ? 'strip' : 'strip miss'));
+      }
+      el('diagram-lists').append(tile);
+    }
+  }
+
+  // 每一列都明确说明“未匹配”“原位”或“其他位置”，并列出可供用户核实的代表性路径。
+  function describe(row, side) {
+    const info = row[side];
+    const box = make('div', '');
+    box.append(make('span', 'mobile-label', tr(side)));
+    const label = row.bytes ? (info.exact ? 'inPlace' : info.count ? 'moved' : 'missing')
+      : (info.exact ? 'emptyYes' : 'emptyNo');
+    box.append(make('b', info.count ? 'badge' : 'badge warn', tr(label)));
+    // 同路径字节不同需要特别提示，即使原内容在另一个文件名下找得到。
+    if (info.replaced) box.append(make('span', 'small', tr('replaced')));
+    // 折叠与历史路径重复的文字，把非原位位置留给人工复核。
+    if (info.path && !info.exact) box.append(make('bdi', 'path', info.path));
+    // 只有副本数有实际解释价值时才显示计数。
+    if (row.bytes && (row.expected > 1 || info.count > 1)) {
+      box.append(make('span', 'small', tr('count', { n: info.count })));
+    }
+    return box;
+  }
+
+  // 只为当前可见的一页创建节点，即使选择十万条记录也不展开滚动长表。
+  function renderList() {
+    const start = page * pageSize;
+    const end = Math.min(start + pageSize, entries.length);
+    const head = make('div', 'table-head');
+    // 桌面展示表头，手机改为在两份备份各自的内容前显示标签。
+    for (const key of ['location', 'a', 'b']) head.append(make('span', '', tr(key)));
+    el('list').replaceChildren(head);
+    for (const row of entries.slice(start, end)) {
+      // 历史文件名永远作为文本，禁止从导入内容构造脚本、链接和标记。
+      const entry = make('article', 'entry');
+      const left = make('div', '');
+      const urgent = ['neither', 'onlyA', 'onlyB', 'fewer'].includes(row.status);
+      left.append(make('span', urgent ? 'badge warn' : 'badge', tr(row.status)), make('bdi', 'path', row.path));
+      // 只有历史上有多份相同内容时才补充原始数量。
+      if (row.expected > 1) left.append(make('span', 'small', tr('count', { n: row.expected })));
+      entry.append(left, describe(row, 'a'), describe(row, 'b'));
+      el('list').append(entry);
+    }
+    el('pager').hidden = entries.length <= pageSize;
+    el('range').textContent = (start + 1) + '–' + end + ' / ' + entries.length;
+    el('prev').disabled = page === 0;
+    el('next').disabled = end >= entries.length;
+  }
+
+  // “待核对”聚合多种不同情况；没有问题时直接显示原位匹配项。
+  function chooseFilter(key) {
+    filter = key;
+    page = 0;
+    // 复用全量数据，导出不会因分页或过滤漏掉其他差异。
+    entries = key === 'all' ? report.rows : report.rows.filter(row =>
+      key === 'check' ? row.status !== 'same' : row.status === key);
+    for (const button of el('filters').children) {
+      // 采用标准按下状态向读屏软件说明当前选择。
+      button.setAttribute('aria-pressed', String(button.dataset.filter === key));
+    }
+    renderList();
+  }
+
+  // 只给实际存在的状态生成按钮。单种差异不重复显示“待核对”。
+  function renderFilters() {
+    const issues = report.rows.length - report.counts.same;
+    const keys = BaselineAudit.order.filter(key => report.counts[key]);
+    const multiple = keys.filter(key => key !== 'same').length > 1;
+    const counts = { ...report.counts, check: issues, all: report.rows.length };
+    // 同时有多类差异和正常项时提供一个汇总视图。
+    if (multiple && report.counts.same) keys.unshift('check');
+    // 多种不同分类才需要“全部”按钮，避免重复的入口。
+    if (keys.length > 1) keys.push('all');
+    el('filters').replaceChildren();
+    el('filters').setAttribute('aria-label', tr('filters'));
+    for (const key of keys) {
+      // 每个筛选按钮均包含条数和键盘支持。
+      const button = control(key, () => chooseFilter(key));
+      button.textContent += ' · ' + counts[key];
+      button.dataset.filter = key;
+      el('filters').append(button);
+    }
+    chooseFilter(keys.includes(filter) ? filter : (multiple && !report.counts.same ? 'all' : keys[0]));
+  }
+
+  // 总结使用两种计数。完全没有匹配的内容按内容去重，其他提醒按历史路径展示。
+  function renderReport() {
+    // 未成功核对时永远不保留上一次的报告。
+    if (!report) return;
+    const n = report.rows.length;
+    const issues = n - report.counts.same;
+    el('report').hidden = false;
+    el('notice').classList.toggle('warn', issues > 0);
+    el('tag').textContent = tr(sample ? 'demo' : 'live') + ' · ' + tr(n === 1 ? 'onePath' : 'total', { n });
+    // 示例中只给出这次演示能证明的事实。真实数据的建议按检测结果选择。
+    if (sample) {
+      el('headline').textContent = tr('headlineDemo');
+      el('explain').textContent = tr('demoAdvice');
+    } else {
+      // 比对依据始终是历史内容，未匹配并不代表文件永久丢失。
+      el('headline').textContent = report.lostContents ? tr(report.lostContents === 1 ? 'lostOne' : 'lost', { n: report.lostContents })
+        : issues ? tr(issues === 1 ? 'reviewOne' : 'review', { n: issues }) : tr('clean');
+      el('explain').textContent = tr(report.equal ? 'equal' : 'differs') + (issues ? ' ' + tr('decide') : '');
+    }
+    el('note').textContent = tr(sample ? 'sampleNote' : 'note');
+    el('csv').hidden = sample || !issues;
+    renderFilters();
+  }
+
+  // 语言、模式或来源改变时才重绘对应区块。切回示例后页面里不残留用户文件名。
+  function paint() {
+    document.documentElement.lang = english ? 'en' : 'zh-CN';
+    document.title = tr('section') + ' · ' + tr('brand');
+    el('lang').textContent = english ? '中文' : 'English';
+    // 允许静态节点集中换语言，不使用动态 HTML。
+    for (const node of document.querySelectorAll('[data-i]')) node.textContent = tr(node.dataset.i);
+    el('desk').hidden = sample;
+    el('intro').hidden = !sample;
+    // 用户输入与示例共用布局，但两者不共用数据。
+    if (sample) {
+      el('inputs').replaceChildren();
+      diagram();
+    } else {
+      // 正常操作只画出三行当前来源，无需重新选择文件。
+      renderInputs();
+    }
+    problem(message);
+    renderReport();
+  }
+
+  // 显式切换模式时彻底释放当前数据。只在用户选择示例时重建模拟清单。
+  function mode(toExample) {
+    // 读取中不接受不明确的模式切换，用户可显式取消。
+    if (task) return;
+    sample = toExample;
+    invalidate();
+    sources.fill(null);
+    // 真实工作区和示例间不允许混用清单。
+    if (sample) report = BaselineAudit.compare(...BaselineAudit.demo());
+    paint();
+    el(sample ? 'begin' : 'deskTitle').focus();
+  }
+
+  // 语言切换不接触选中的原文件，保留用户选择和计算结果。
+  el('lang').addEventListener('click', () => {
+    english = !english;
+    paint();
+  });
+  // 用户主动要求帮助时展开就地说明，不跳出离线页面。
+  el('how').addEventListener('click', () => {
+    el('help').open = true;
+    el('help').querySelector('summary').focus();
+    el('help').scrollIntoView({ block: 'nearest' });
+  });
+  // 进入实际核对或明确清空后切回模拟样本。
+  el('begin').addEventListener('click', () => mode(false));
+  el('example').addEventListener('click', () => mode(true));
+  // 读取时按钮仅取消本项，空闲时才清除所有来源。
+  el('reset').addEventListener('click', () => {
+    // 停止线程并使仍在等待系统文件读取的旧任务失效。
+    if (task) {
+      const pending = task;
+      task = null;
+      pending.abort.abort();
+      renderInputs();
+      return;
+    }
+    mode(false);
+  });
+  // 缺少任一项就不出具报告。用户主动点核对后执行三份清单的内容匹配。
+  el('compare').addEventListener('click', () => {
+    // 同时检查状态和控件，避免快速双击产生旧结果。
+    if (task || sample || !sources.every(Boolean)) return;
+    invalidate();
+    try {
+      report = BaselineAudit.compare(...sources.map(s => s.rows));
+      renderReport();
+      el('headline').focus();
+    } catch (error) {
+      // 数据或内存异常时撤回潜在的不完整报告。
+      invalidate();
+      problem(error.message);
+    }
+  });
+  // 分页按钮保留原有筛选，仅在可用范围内移动。
+  el('prev').addEventListener('click', () => {
+    // 首页和已清空场景不再向前。
+    if (!report || page <= 0) return;
+    page--;
+    renderList();
+    el('filters').scrollIntoView({ block: 'start' });
+  });
+  // 每页只绘制当前的二十条历史记录。
+  el('next').addEventListener('click', () => {
+    // 末页或报告无效时不继续。
+    if (!report || (page + 1) * pageSize >= entries.length) return;
+    page++;
+    renderList();
+    el('filters').scrollIntoView({ block: 'start' });
+  });
+  // 下载只发生在用户明确点击时，不把演示记录或清单原始摘要混入 CSV。
+  el('csv').addEventListener('click', () => {
+    // 禁止导出空报告、示例和旧报告。
+    if (sample || task || !report || report.rows.length === report.counts.same) return;
+    problem();
+    try {
+      LocalSources.download('photo-backup-review.csv', BaselineAudit.csv(report), 'text/csv;charset=utf-8');
+    } catch (error) {
+      // 体积过大或本地下载失败时保留可供查看的原报告。
+      problem(error.message);
+    }
+  });
+
+  // 首屏只运行已内嵌的五个文件示例，不打开选择框、不读磁盘、不发请求。
+  paint();
+})();
+</script>
+</body>
+</html>
