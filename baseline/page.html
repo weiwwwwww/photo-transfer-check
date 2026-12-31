@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 离线包只允许本页脚本、样式、内嵌图标和本地计算线程。禁止建立数据连接及表单提交。 -->
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="用一份历史清单对照两份备份，留意同时漏掉的照片和视频。只在本机读取，也能离线使用。">
+  <title>备份复核 · 相册迁移核对</title>
+  <link rel="icon" href="__ICON__">
+  <style>/*__CSS__*/</style>
+</head>
+<body>
+  <!-- 标识、隐私说明和语言切换在两种模式下保持相同位置。 -->
+  <header class="top">
+    <div class="wrap mast">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#133f36"/>
+          <path d="M8 14v15a3 3 0 0 0 3 3h15M14 24V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2Z" stroke="#f6fae5" stroke-width="2.2" fill="none"/>
+          <path d="m18 17 4 4 7-8" stroke="#cbec84" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <strong data-i="brand"></strong><span data-i="section"></span>
+      </div>
+      <div class="top-actions">
+        <span class="privacy" data-i="privacy"></span><button id="lang" type="button"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <!-- 首次载入即展示可核对的模拟结果，用户选择开始后才启用本地文件输入。 -->
+    <section id="intro" class="hero">
+      <div class="copy">
+        <span class="kicker" data-i="demoTag"></span>
+        <h1><span data-i="title1"></span><br><span data-i="title2"></span></h1>
+        <p data-i="lede"></p>
+        <div class="actions">
+          <button id="begin" class="solid" type="button" data-i="begin"></button>
+          <button id="how" class="link" type="button" data-i="how"></button>
+        </div>
+      </div>
+      <!-- 图示中的每一横条表示记录的有无，虚线位置与下面的真实示例运算保持一致。 -->
+      <figure aria-hidden="true" class="diagram">
+        <div class="diagram-top"><span data-i="matched"></span><span class="eq">A = B</span></div>
+        <div id="diagram-lists"></div>
+        <figcaption><span class="dash"></span>IMG_0381.MOV</figcaption>
+      </figure>
+    </section>
+    <!-- 选择新的任一来源时，清除上一次计算的报告，避免沿用错误的历史数据。 -->
+    <section id="desk" hidden>
+      <div class="heading">
+        <div><h1 id="deskTitle" tabindex="-1" data-i="deskTitle"></h1><p class="muted" data-i="deskHint"></p></div>
+        <button class="link" id="example" type="button" data-i="example"></button>
+      </div>
+      <div id="inputs"></div>
+      <div class="actions toolbar">
+        <button id="compare" class="solid" type="button" disabled data-i="compare"></button>
+        <button id="reset" type="button" data-i="reset"></button>
+        <span id="progress" class="muted" role="status"></span>
+      </div>
+      <p class="small" data-i="local"></p>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <!-- 不展开全部十万行。结果表按类别筛选并分页，路径均作为纯文本展示。 -->
+    <section id="report" aria-labelledby="headline" hidden>
+      <div class="notice" id="notice">
+        <div>
+          <p class="kicker" id="tag"></p>
+          <h2 id="headline" tabindex="-1"></h2>
+          <p class="explain" id="explain"></p>
+        </div>
+        <button id="csv" type="button" data-i="export"></button>
+      </div>
+      <div class="filters" id="filters" role="group"></div>
+      <div id="list"></div>
+      <div class="pager" id="pager">
+        <button id="prev" type="button" data-i="prev"></button><span id="range" role="status"></span><button id="next" type="button" data-i="next"></button>
+      </div>
+      <p class="small" id="note"></p>
+    </section>
+    <!-- 提供无历史清单时的可操作路径，明确可验证的边界以及报告中的隐私数据。 -->
+    <details id="help">
+      <summary data-i="help"></summary>
+      <ol><li data-i="tip1"></li><li data-i="tip2"></li><li data-i="tip3"></li></ol>
+      <p data-i="scope"></p>
+      <p data-i="limit"></p>
+    </details>
+    <footer><span data-i="footer"></span><span>PHOTO TRANSFER CHECK / 01</span></footer>
+  </main>
+  <!-- 无脚本时告知需要在支持本地文件操作的浏览器打开。 -->
+  <noscript>请用启用 JavaScript 的桌面浏览器打开。Please enable JavaScript in a desktop browser.</noscript>
+  <script>/*__SCRIPT__*/</script>
+</body>
+</html>

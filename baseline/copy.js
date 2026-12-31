@@ -1,0 +1,61 @@
+'use strict';
+
+// 文案放在本机包中。语言切换只替换界面，保留有效清单和已完成的检查。
+const words = {
+  // 标题和示例只陈述这组模拟输入的实际结果，不推断用户数据。
+  brand:['相册迁移核对','Photo Transfer Check'], section:['备份复核','Backup review'],
+  privacy:['本机读取 · 不上传','Local only · No uploads'],
+  demoTag:['虚构示例 · 5 个文件','Example · 5 simulated files'],
+  title1:['两份备份都一样，','Both backups match.'],
+  title2:['怎么还少了一段视频？','Where’s the video?'],
+  lede:['旧清单里有 5 个文件，硬盘 A 和 B 各有 4 个。两块盘对比不出差别，拿出旧清单才能看见漏了什么。','The old list had five files. Each drive has the same four. Compare both with the earlier list to see what went missing.'],
+  begin:['核对我的备份','Check my backups'],how:['没有旧清单？','No earlier list?'],
+  matched:['两个副本都漏了同一行','Both skip the same row'],
+  old:['旧清单','Earlier'],a:['备份 A','Copy A'],b:['备份 B','Copy B'],
+  // 输入选项可用旧格式 JSON 或真实目录，三项均完成才能出报告。
+  deskTitle:['核对我的备份','Check my backups'],
+  deskHint:['先放入旧清单或可信原件，再选择两份备份。每一行任选一种方式。','Start with an earlier list or trusted originals. Then add each backup using one of the two input methods.'],
+  example:['清空并看示例','Clear & see example'],reset:['清空本次','Clear all'],stop:['取消读取','Cancel read'],
+  history:['历史基准','Reference'],pick:['选文件夹','Choose folder'],import:['导入清单','Import list'],save:['另存清单','Save list'],
+  needBase:['保留完整原件的文件夹，或迁移前导出的 JSON。','A complete originals folder or a JSON list saved before the move.'],
+  needCopy:['选这块盘上的对应文件夹，或导入它的近期清单。','The matching folder on this drive, or a recent list from it.'],
+  compare:['开始核对','Compare'],fromList:['已导入','Imported'],fromFolder:['已读取','Scanned'],fileCount:[' 个文件',' files'],
+  done:['已选 {n}/3 项','{n}/3 ready'],scanning:['正在读取第 {i}/{n} 个文件','Reading file {i} of {n}'],reading:['正在核对清单格式…','Checking list format…'],
+  oneFile:[' 个文件',' file'],onePath:['1 条历史路径','1 reference path'],
+  local:['只在本机读取，不改动原文件。浏览器可能把选择文件夹称为“上传”，本页不会发送文件。清单含文件名和内容指纹，请妥善保管。','Your browser may label folder selection “Upload”. This page reads locally and leaves files untouched. Keep exported names and content fingerprints private.'],
+  // 结果按每条历史路径分组，另算缺少的不同文件内容数。
+  demo:['示例结果','Example result'],live:['本次复核','Your result'],total:['{n} 条历史路径','{n} reference paths'],
+  neither:['两边都没找到','Missing from both'],onlyA:['只在 A 找到','Only in A'],onlyB:['只在 B 找到','Only in B'],
+  fewer:['副本数减少','Fewer copies'],empty:['原件为空','Empty original'],relocated:['位置不同','Other location'],same:['原位匹配','In place'],
+  all:['全部','All'],check:['待核对','Review'],filters:['按核对结果筛选','Filter findings'],
+  headlineDemo:['两份备份都没找到这段视频','Neither copy has this video'],
+  lost:['有 {n} 种原始内容在两边都没找到','{n} distinct items missing from both'],
+  lostOne:['有 1 种原始内容在两边都没找到','1 distinct item missing from both'],
+  reviewOne:['有 1 条历史路径需要复核','Review 1 reference path'],
+  review:['有 {n} 条历史路径需要复核','Review {n} reference paths'],
+  clean:['历史文件在两边原位匹配','Every reference file matched in both'],
+  equal:['A 和 B 的路径与内容记录完全相同。请确认它们确实来自两个独立来源。','A and B have identical paths and content records. Check that they came from independent sources.'],
+  decide:['先保留原件，按下方路径回查。','Keep your originals and check the paths below.'],
+  demoAdvice:['同名的 HEIC 照片还在，配套的 MOV 却没有匹配。回原相册找视频，先别清空原件。','The HEIC photo remains, but its MOV companion has no match. Check the original album before clearing anything.'],
+  differs:['这里只追查历史内容，新增文件不抵消缺项。','This traces the reference set only. New files cannot cancel out a missing item.'],
+  location:['历史路径','Reference path'],missing:['未匹配','No match'],inPlace:['原位置','In place'],moved:['可在这里核实','Check here'],
+  count:['同内容 × {n}','Same content × {n}'],replaced:['原路径现有其他内容','Original path has different content'],
+  emptyYes:['原路径仍是空文件','Empty at original path'],emptyNo:['原位置未匹配空文件','No empty file at that path'],
+  export:['导出差异 CSV','Export issues CSV'],prev:['上一页','Previous'],next:['下一页','Next'],
+  note:['每行是一条历史路径。同内容的副本减少时可能涉及多行。导出包含全部非原位匹配项及路径，不受筛选影响。','One row per reference path. A reduced duplicate count can affect several rows. Export includes paths for all findings, regardless of filters.'],
+  sampleNote:['模拟记录仅用于演示。点击“核对我的备份”即可换成自己的文件。','These are simulated records. Select “Check my backups” to use your own files.'],
+  // 解释时间点、离线输入、核对边界和不应据此执行的操作。
+  help:['没有旧清单，怎么开始？','How do I start without an earlier list?'],
+  tip1:['还有完整原件时，点“核对我的备份”，第一行选原件文件夹，读完后点“另存清单”。把 JSON 存在被检查的文件夹之外。','Still have the originals? Choose their folder in the first row. When reading finishes, save the list outside any folder you will check.'],
+  tip2:['逐个选择 A 和 B 的对应文件夹，尽量选同一层级。硬盘不能同时接入时，可各自另存清单，再一起导入。','Choose the same folder level on drives A and B. If only one fits at a time, save a list from each and import them later.'],
+  tip3:['原件和旧清单都没有时，无法追溯两份备份共同缺少的旧文件。现在保存一份可信清单，供下次复核。','Without a trusted earlier list or originals, earlier losses shared by both backups cannot be reconstructed. Save a trusted list today for next time.'],
+  scope:['匹配依据是字节数和 SHA-256。只检查浏览器交给本页的文件。空文件只核对原路径，重名或改名时按内容找位置。输出不能证明照片可打开、介质可靠或备份可以恢复。','Matches use byte size and SHA-256 on the files the browser supplies. Empty files only match their original path. A match does not check media playback, disk health or recovery.'],
+  limit:['每项 1 至 100,000 个文件。仅导入相册迁移核对生成的 v1 清单，每份最多 48 MiB。清单反映保存时的状态，目录改变后请重扫。','Each input accepts 1–100,000 files. Import only Photo Transfer Check v1 lists up to 48 MiB. Lists are snapshots. Rescan after changes.'],
+  footer:['只读核对 · 不移动、不删除文件','Read-only · No moving or deleting files'],
+  // 所有失败都说明具体可恢复方式，不回显系统路径、原始错误或导入文件的正文。
+  invalid:['清单无效。请选择本工具导出的完整 v1 JSON，检查路径是否重复或字段受损。','Choose a complete v1 list exported by this tool. Check for duplicate paths or damaged fields.'],
+  countError:['每项须有 1 至 100,000 个文件。请检查文件夹是否为空，或分批选择相同层级的子目录。','Select 1–100,000 files. Check for an empty folder or compare smaller matching subfolders.'],
+  tooLarge:['文件超过 48 MiB，未生成部分结果。请按子目录分批核对。','Over 48 MiB. No partial result was saved. Compare smaller matching folders.'],
+  failed:['未能完整读取，已停止本次检查。请确认有权访问、文件未变化，或改用新的清单。','Read stopped. Check permissions and file changes, or use a fresh list.'],
+  noFolder:['此浏览器无法选择整份文件夹，请改用桌面 Chrome 或 Edge，或导入清单。','Use desktop Chrome or Edge for folders, or import a list.']
+};

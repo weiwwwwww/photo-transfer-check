@@ -1,0 +1,154 @@
+/* 使用本地系统字体。纸色背景、深松绿和少量橙色分别表示页面、操作和待复核项。 */
+:root{color-scheme:light;--ink:#163f35;--sub:#52675e;--paper:#f7f7ef;--light:#fffefa;--line:#d5dfd4;--green:#174c3e;--lime:#d9f7a3;--rust:#a33e1e;--sand:#ffedd5;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+p,h1,h2,h3,figure{margin:0}
+button,summary{font:inherit;font-weight:650;cursor:pointer;color:var(--ink)}
+button{padding:9px 16px;min-height:42px;border:1px solid #bfcec1;background:var(--light);border-radius:10px;line-height:1.35;font-size:14px}
+button:hover:not(:disabled){border-color:var(--ink);background:#ebf3e6}
+button:focus-visible,summary:focus-visible{outline:3px solid #be5b26;outline-offset:4px}
+button:disabled{cursor:default;opacity:.54}
+button.solid{border-color:var(--green);background:var(--green);color:white;min-height:48px;padding:11px 23px;font-size:16px}
+button.solid:not(:disabled):hover{background:#0c362b}
+button.link{color:var(--green);border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:5px;padding-inline:8px}
+.wrap{width:min(1088px,calc(100% - 80px));margin-inline:auto}
+.muted,.small,.explain{color:var(--sub)}
+.small{font-size:13px;line-height:1.7}
+.actions,.top-actions,.mast,.brand,.heading,.toolbar,.notice,.pager,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mast,.heading,.notice,.pager,footer{justify-content:space-between}
+/* 短导航条将语言按钮和应用名称置于首屏。 */
+.top{border-bottom:1px solid var(--line)}
+.mast{min-height:74px;padding:14px 0}
+.brand strong{font-size:18px;letter-spacing:-.03em}
+.brand span{border-left:1px solid #c5d3c4;padding-left:13px}
+.privacy,.brand span{font-size:14px;color:var(--sub)}
+.privacy:before{content:"";display:inline-block;width:8px;height:8px;background:#458551;border-radius:50%;margin-right:7px}
+#lang{padding:7px 13px;min-height:36px;background:transparent;border-radius:20px}
+/* 左边讲问题、右边逐列画出五条历史记录，以虚线标出两边共同缺失的文件。 */
+.hero{display:grid;grid-template-columns:1.14fr 1fr;align-items:center;gap:48px;padding:46px 0}
+.kicker{font-size:13px;letter-spacing:.055em;font-weight:750;color:var(--sub)}
+.copy .kicker{display:inline-flex;align-items:center;gap:9px}
+.copy .kicker:before{content:"";background:var(--ink);height:2px;width:25px}
+h1{font-size:clamp(30px,3.64vw,47px);line-height:1.22;letter-spacing:-.04em;font-weight:760;text-wrap:balance}
+.copy h1{margin:13px 0 16px}
+.copy p{max-width:32em;color:var(--sub);line-height:1.8}
+.copy .actions{margin-top:24px;gap:16px}
+.diagram{padding:24px 30px 19px;border-radius:23px;color:#f8fdec;background-color:var(--ink);background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:14px 14px;box-shadow:0 11px 0 -6px #d6e3d3}
+.diagram-top,.tile-head,.strip{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.diagram-top{font-size:14px;font-weight:620;margin-bottom:19px}
+.eq{font:700 14px var(--mono);color:var(--lime);border:1px solid #85a68a;border-radius:30px;padding:5px 12px;white-space:nowrap}
+#diagram-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.tile{background:#f8f9ed;color:var(--ink);padding:11px;border-radius:11px}
+.tile:first-child{background:var(--lime)}
+.tile-head{margin-bottom:10px;font-size:13px;font-weight:650}
+.tile-head b{font:650 22px var(--mono)}
+.strip{position:relative;justify-content:flex-start;background:#deeadb;border-radius:4px;height:17px;margin:4px 0;padding:0 5px}
+.strip:before,.strip:after{content:"";display:block;background:#799984}
+.strip:before{width:8px;height:8px;border-radius:2px}
+.strip:after{width:52%;height:3px;border-radius:10px}
+.strip:nth-child(4):after{width:67%}
+.strip:nth-child(3){background:#ffcd95}
+.strip:nth-child(3):after,.strip:nth-child(3):before{background:#a54625}
+.strip.miss{background:#fff7ea;border:1.5px dashed #bb512b}
+.strip.miss:after,.strip.miss:before{display:none}
+figcaption{font:13px var(--mono);display:flex;align-items:center;gap:9px;margin-top:15px;color:#ffe3c7}
+.dash{width:20px;border-top:2px dashed #ffb887}
+/* 实际读取区域保留独立的三行来源。选取按钮和保存按钮只作用于当前条目。 */
+#desk{margin:36px 0 24px}
+#desk h1{font-size:32px}
+.heading{margin-bottom:22px}
+.heading p{margin-top:6px;font-size:15px}
+#inputs,#report{border:1px solid var(--line);border-radius:18px;background:var(--light);overflow:hidden}
+.source{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;padding:19px 24px}
+.source+.source,.entry+.entry{border-top:1px solid var(--line)}
+.letter{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;font:700 18px var(--mono);background:#e3eee2}
+.source:first-child .letter{background:var(--lime)}
+.source h3{font-size:17px}
+.source p,.path{overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:isolate}
+.source p{font-size:14px;color:var(--sub);margin-top:4px}
+.source .actions{gap:8px}
+.toolbar{margin:19px 0 10px}
+#progress{font-size:14px}
+#error{background:var(--sand);color:#823416;border-radius:12px;padding:15px;margin-block:15px}
+/* 辅助阅读时使用文字判断状态，不依赖背景色。筛选只影响页面，报告始终覆盖全部差异。 */
+.notice{background:#e6f1dd;padding:23px 27px;flex-wrap:nowrap}
+.notice.warn{background:#ffebd3}
+.notice.warn .kicker,.badge.warn{color:var(--rust)}
+h2{margin:4px 0 5px;font-size:clamp(20px,2vw,26px);letter-spacing:-.02em;line-height:1.35}
+.explain{font-size:14px}
+.notice button{flex:none}
+.filters{padding:16px 24px 12px;display:flex;flex-wrap:wrap;gap:8px}
+.filters button{border-radius:100px;font-weight:550;min-height:36px;font-size:13px;line-height:1.3;padding:7px 13px}
+.filters button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.entry,.table-head{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr);gap:24px;padding:16px 0}
+#list{margin:0 26px}
+.table-head{padding-top:8px;padding-bottom:8px;font-size:13px;font-weight:680;color:var(--sub);border-bottom:1px solid var(--line)}
+.entry>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0}
+.path{max-width:100%;font:14px/1.5 var(--mono);color:#173832;tab-size:2}
+.entry b{font-size:14px}
+.badge{font-weight:680;font-size:13px;line-height:1.4;color:#2d5b46}
+.badge.warn{color:#9e3d1b}
+.badge.warn:before{content:"!";display:inline-grid;place-items:center;background:var(--sand);border-radius:50%;width:17px;height:17px;margin-right:6px}
+.mobile-label{display:none}
+.pager{padding:15px 25px;justify-content:center;font-size:14px;gap:18px}
+#note{border-top:1px solid var(--line);margin:0 26px;padding-block:13px}
+details{border-bottom:1px solid var(--line);border-top:1px solid var(--line);padding:16px 0;margin-top:25px}
+details p,li{font-size:14px;margin:9px 0;color:var(--sub)}
+summary{padding:3px 0}
+footer{font-size:12px;margin:22px 0 36px;color:var(--sub)}
+footer span:last-child{font:11px var(--mono);letter-spacing:.08em}
+/* 中等宽度先把各行操作移到来源名称下方，避免挤压较长文件夹名。 */
+@media(max-width:960px){
+  .wrap{width:calc(100% - 48px)}
+  .hero{gap:24px;grid-template-columns:1.05fr 1fr}
+  .diagram{padding:19px}
+  .tile{padding:8px}
+  #diagram-lists{gap:6px}
+  .source{grid-template-columns:42px minmax(0,1fr);gap:11px}
+  .source .actions{grid-column:2}
+  .brand span{display:none}
+}
+/* 窄屏把两份备份折成并排小节，旧路径单独占一行，保持超长路径可读。 */
+@media(max-width:720px){
+  .wrap{width:calc(100% - 34px)}
+  .mast{min-height:60px;padding:11px 0;gap:5px}
+  .brand{gap:8px}
+  .brand strong{font-size:16px}
+  .brand svg{width:30px;height:30px}
+  .privacy{display:none}
+  .hero{grid-template-columns:1fr;padding:28px 0 24px;gap:23px}
+  .copy h1{margin:10px 0 12px;font-size:clamp(26px,7.3vw,36px)}
+  .copy p{font-size:15px;line-height:1.6}
+  .copy .actions{gap:8px;margin-top:16px}
+  .diagram{padding:15px 17px 13px;border-radius:16px}
+  .diagram-top{margin-bottom:12px}
+  figcaption{margin-top:11px}
+  .strip{height:12px;margin:3px 0}
+  .strip:before{height:6px;width:6px}
+  .tile-head{margin-bottom:4px;font-size:12px;flex-wrap:wrap}
+  .tile-head b{font-size:18px}
+  .notice{flex-direction:column;align-items:flex-start;padding:17px;gap:13px}
+  .filters{padding:14px 16px 10px}
+  .table-head{display:none}
+  #list,#note{margin:0 17px}
+  .entry{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:12px}
+  .entry>div:first-child{grid-column:1/-1}
+  .mobile-label{display:block;font-size:12px;color:var(--sub)}
+  .source{padding:16px}
+  .source .actions{grid-column:1/-1}
+  .source button,.pager button{padding:8px 11px}
+  #desk{margin-top:24px}
+  #desk h1{font-size:26px}
+  .pager{gap:10px;padding:12px}
+  #range{text-align:center}
+}
+/* 小屏手机保留语言切换宽度，让标签在实在放不下时另起一行。 */
+@media(max-width:365px){
+  .brand strong{font-size:14px}
+  #lang{padding-inline:9px;font-size:13px}
+  button.solid{padding-inline:16px;font-size:15px}
+  .tile{padding:6px}
+  .eq{font-size:12px;padding:4px 7px}
+  .diagram-top{font-size:12px}
+}

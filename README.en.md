@@ -4,6 +4,10 @@
 
 [Run the five-file example](https://weiwwwwww.github.io/photo-transfer-check/#sample) · [Find by content](https://weiwwwwww.github.io/photo-transfer-check/#content) · [Download one offline HTML file](https://github.com/weiwwwwww/photo-transfer-check/releases/download/web-v1.1.0/photo-check.html) · [中文说明](README.md)
 
+**Both drives agree. Are the files still there?** [Check two backups against an earlier list](https://weiwwwwww.github.io/photo-transfer-check/baseline.html#en). The built-in example shows five original files and two identical copies of four. See which video both copies missed.
+
+Choose trusted originals or an earlier v1 inventory, then add both backups. Mix folders and saved inventories as needed. If you have no historical reference, save a list now for your next move. Two current copies alone cannot establish what was missing before. [Matching rules, offline build and tests](baseline/README.md#english)
+
 Compare local directories, mounted NAS shares or two saved inventories in a desktop browser. You can use the app without an account or a server. File selection stays in your browser. The tool reads files and exports reports. It never renames, moves or deletes originals.
 
 ![A missing MOV, a changed XMP, a renamed JPG and an extra text file in the demo](assets/review-en.png)
